@@ -1,0 +1,350 @@
+# Task: generate the RMS 3D asset pack in the "Warehouse blue" palette
+
+You are generating the 3D assets for the **Risk Management Monitoring System** (warehouse safety and monitoring: Flutter mobile app, web dashboard, Express backend). Read `PROJECT_SUMMARY.md` for context.
+
+**The final palette is "Warehouse blue" (sections 2–3), taken from the team's "Warehouse 3D Color Palette" sheet. Use only these colors.** Every earlier palette (Fresh sky, Harbor mist, Peach sorbet, Powder sky, Periwinkle, Lavender, Plum and others) is retired.
+
+## 0. Source of truth and working rules
+1. **If the `build/` folder is attached** (`lib.mjs`, `build-all.mjs`, `assets/*.mjs`, `package.json`), it is the exact reference that produced the approved assets:
+   - Reproduce them with `cd build && npm i && node build-all.mjs warehouse_blue`.
+   - Make any change by editing those scripts, never by starting over.
+   - Where this prompt and the scripts disagree, **the scripts win**.
+   - `assets/warehouses_generic.mjs` is the approved warehouse generator: build every warehouse variant by adding options to it.
+   - `assets/doors.mjs` produced the door set and `assets/zones.mjs` all five zones. `reference/loading_zones.mjs` drew the loading-bay check sheet (PNG only).
+   - `assets/vehicles.mjs` and `assets/characters.mjs` produced the approved vehicles. Reuse `characters.mjs` (shared body, clips, `seatCharacter`) for batch 1.
+
+2. If the scripts aren't attached, rebuild from this spec with the same approach: three.js 0.170.0 in Node, `GLTFExporter` (binary), a `FileReader` polyfill, and the software preview renderer.
+3. Work in batches (section 9). After each batch, deliver **one preview sheet PNG per category** and wait for feedback. Don't rebuild approved assets. Don't zip anything until I ask.
+4. Check your own previews before sending: nothing floating, nothing poking through, correct facing. Reload every `.glb` with `GLTFLoader` and confirm its nodes, materials and clips.
+5. Keep chat replies short. Deliver files instead of pasting code.
+
+## Target project and the shared 3D module (`rms-3d`)
+The assets are for the real RMS project: **Flutter** mobile app, **React** web dashboard, **Express** backend (the earlier HTML/three.js prototype used the same three.js 0.170). In the site editor (Configure page), buildings, rooms, zones, roads and parking are drawn and resized freely on a 1 m grid, so assets fall into two kinds:
+
+**1. Generated at any size by the shared module.** The build scripts become one plain-JS module (`build/assets/*.mjs` → package `rms-3d`) that returns a three.js group or a GLB in the Warehouse blue style:
+- `buildWarehouse({ design: 'side_doors' | 'end_doors', width, length, eave, doors })`: eave 5–12 m, default 6.5
+- `buildOffice({ design: 'office' | 'admin', width, depth, floors })`: 1–5 floors (also stackable at runtime, see 7.3)
+- `buildZone({ type: 'general' | 'restricted' | 'private' | 'loading' | 'unloading' | 'cold', width, depth })`
+- `buildRoom({ width, depth, height, doors, skip })` ✅: interior walls 0.15 m thick (`wall`, 0.3 m `wall_plinth` band, `roof_light` top edge), default height 3 m, door openings with door-set leaves (no canopy), `skip` drops walls a neighbouring room already has. Walls are in a `Walls` group the monitor can hide or fade; doors in `Doors`.
+- Roads and parking are **tiled, not stretched**: the app repeats road_segment (10 m), road_corner, road_t_junction, road_crosswalk, yard_tile and parking_general rows along what the user draws.
+- **React dashboard:** runs the module in the browser and rebuilds instantly when a superadmin resizes something.
+- **Express backend:** runs the same module in Node and serves GLBs for the exact sizes saved in a site layout, cached by a hash of the config.
+- **Flutter app:** loads those GLBs from the backend (or runs the module directly if its 3D view is a WebView with three.js).
+- The default-size GLBs in `buildings/` and `zones/` are the module's reference output: shipped as samples and fallbacks, never stretched.
+
+**2. Fixed real-world size (plain GLB files, placed and rotated only):** characters, vehicles, doors, props, structures, nature, furniture.
+
+## Asset checklist (97 models · 97 done · 0 to go)
+`[x]` = done; don't rebuild it. `[ ]` = to do. Update this list after every batch.
+
+**characters/ (9/9)**
+- [x] guard
+- [x] warehouse_staff
+- [x] office_staff
+- [x] supervisor
+- [x] safety_officer
+- [x] admin
+- [x] visitor
+- [x] contractor
+- [x] driver
+
+**vehicles/ (4/4)**
+- [x] truck
+- [x] truck_with_driver
+- [x] forklift
+- [x] forklift_with_operator
+
+**zones/ (6/6)** — default 8×6 (private 6×5) reference output of `buildZone`
+- [x] zone_general
+- [x] zone_restricted
+- [x] zone_private
+- [x] zone_loading
+- [x] zone_unloading
+- [x] zone_cold (replaces the cold warehouses)
+
+**doors/ (4/4)**
+- [x] door_large
+- [x] door_medium
+- [x] door_single
+- [x] door_double
+
+**buildings/ (4/4)** — default-size reference output of `buildWarehouse` / `buildOffice`
+- [x] warehouse_side_doors (re-exported with the simple door set)
+- [x] warehouse_end_doors (re-exported with the simple door set)
+- [x] office_building (one file holding 5 floors; the app shows 1–5)
+- [x] admin_building (one file holding 5 floors; the app shows 1–5)
+
+**rms-3d module (still to do: wrap the generators in the API above and publish as a package)**
+- [x] warehouse, office, zone, room and ground generators exist (`warehouses_generic.mjs`, `offices.mjs`, `zones.mjs`, `ground.mjs`); still to do: wrap them in the `buildWarehouse` / `buildOffice` / `buildZone` API above and package them
+- [x] room_partition: `buildRoom` in `assets/rooms.mjs` plus the default sample GLB (8×6 m, 3 m walls, one door_single)
+
+**props/ (8/8)**
+- [x] pallet
+- [x] pallet_boxes
+- [x] crate
+- [x] crate_stack
+- [x] pallet_rack
+- [x] pallet_rack_single
+- [x] map_pin
+- [x] selection_ring
+
+**ground/ (8/8)**
+- [x] road_segment (10 × 7 m, two lanes)
+- [x] road_crosswalk
+- [x] road_corner
+- [x] road_t_junction
+- [x] yard_tile
+- [x] parking_general (car parking)
+- [x] parking_bay_loading
+- [x] parking_bay_unloading
+
+**structures/ (1/1)**
+- [x] gate_guardhouse
+
+**nature/ (9/9)**
+- [x] tree_broadleaf
+- [x] tree_broadleaf_small
+- [x] tree_broadleaf_large
+- [x] tree_pine
+- [x] tree_palm
+- [x] tree_flowering
+- [x] hedge_row
+- [x] planter
+- [x] grass_patch
+
+**furniture_warehouse/ (14/14)**
+- [x] shelving_unit
+- [x] workbench
+- [x] packing_table
+- [x] conveyor_2m
+- [x] pallet_jack
+- [x] hand_truck
+- [x] safety_cabinet
+- [x] fire_extinguisher
+- [x] first_aid_station
+- [x] lockers_3door
+- [x] trash_recycling_bins
+- [x] wet_floor_sign
+- [x] floor_safety_marking
+- [x] forklift_charger
+
+**furniture_office/ (12/12)**
+- [x] desk_with_chair
+- [x] office_chair
+- [x] meeting_table_6
+- [x] sofa
+- [x] reception_counter
+- [x] filing_cabinet
+- [x] printer
+- [x] water_dispenser
+- [x] potted_plant
+- [x] guard_cctv_desk
+- [x] whiteboard
+- [x] bookshelf
+
+**furniture_outdoor/ (17/17)**
+- [x] bench
+- [x] bollard
+- [x] traffic_cone
+- [x] plastic_barrier
+- [x] lamp_post
+- [x] cctv_pole
+- [x] signboard
+- [x] bike_rack
+- [x] rest_shelter
+- [x] outdoor_bins
+- [x] fence_panel_2m
+- [x] fence_gate
+- [x] generator_set
+- [x] water_tank
+- [x] flagpole
+- [x] speed_bump
+- [x] fire_hydrant
+
+**Previews made so far:** furniture_office.png, furniture_outdoor.png, rooms.png, furniture_warehouse.png, props.png, nature.png, structures.png, ground.png, ground_review.png (example site), buildings.png (final 4 buildings, offices also shown at 2 floors), offices.png (1/3/5-floor review), zone_cold.png, characters.png, vehicles.png, zones.png, doors.png, buildings_generic.png, loading_bays.png (check sheet), reference/loading_bay_designs.png (reference only). 
+
+Superseded and not part of the package: the flat-roof warehouses (small, medium, large, cross-dock), the dock warehouses (side_docks, end_docks, crossdock), the 5 dock variants, the 6 specialised doors, cold_room (cold storage is zone_cold), the 27-piece building kit (replaced by the generators), the extra warehouse variants (large, small, cold side/end, with office, mezzanine), office_3floor and admin_tower_5floor as fixed models, parking_bay_cold (cold storage is a zone now), and door slots / per-site door configs (on hold, see 7.2).
+
+## 1. Conventions (all assets)
+- Units **meters**. **Y up**. Front faces **+Z**. Origin at the **base center** on the ground (y = 0).
+- **Low-poly, faceted:** `MeshStandardMaterial({ roughness: 0.85, metalness: 0, flatShading: true })`. No textures.
+- **Material names are roles** (section 3) so the app can recolor them by name.
+- Transparent materials use `transparent: true, depthWrite: false`, and only where noted.
+- **Budgets:** characters ≤ 2,000 triangles; vehicles ≤ 3,000; buildings ≤ 3,200; props, trees, furniture ≤ 800; doors ≤ 300; zones and ground pieces ≤ 800.
+- Each root carries `userData = { category, name, palette: 'warehouse_blue', sizeMeters: [x, y, z], version: '1.0' }`, plus `role`, `floors`, `doors`, `zoneType` or `bayType` where they apply.
+- Files are snake_case in category folders (section 8).
+
+## 2. Palette sheet: what each color is for
+| Group | Name | Hex | Used on |
+|---|---|---|---|
+| Blues | Primary | `#2F5BE0` | Accent: map pins, logos, entrance canopies, truck cab, uniform shirts, office chair fabric |
+| Blues | Deep | `#1753CC` | Dock doors, rack uprights |
+| Blues | Roof | `#5994F9` | Roofs, cold-bay markings |
+| Blues | Roof Ridge | `#3F67CD` | Roof ridges, dock canopies |
+| Blues | Pale Tint | `#E3EAFF` | General zones, parapet tops, mezzanine decks, lockers, stair core, truck logo panels |
+| Neutrals | Ground | `#EEF1F8` | Site ground, preview background |
+| Neutrals | White | `#F4F6FB` | Walls, white hard hats, white vests |
+| Neutrals | Road | `#BDCDF5` | Roads, parking surfaces |
+| Neutrals | Bg Building | `#B8C8E2` | Wall plinth bands, zone edges |
+| Neutrals | Card Bg | `#FCFEFF` | UI only |
+| Warm | Cardboard | `#E4C7A7` | Cardboard boxes |
+| Warm | Pallet / Rack | `#C3A692` | Pallets, wooden tops (desks, workbench, benches), contractor coveralls |
+| Warm | Forklift | `#F5B82E` | Forklifts, yellow hard hats, warehouse staff vest, safety cabinets and markings |
+| Warm | Bay Line | `#F2D27A` | Parking lines, loading bays |
+| Greens | Tree Green | `#6AB38A` | Trees, hedges, planters, safety officer vest |
+| Greens | Grass | `#E3F9ED` | Lawn and grass patches |
+| Greens | In Stock (Bg/Text) | `#CFF3DB` / `#1E8A4C` | UI only |
+| Alerts | Low Stock (Bg/Text), Warning Banner | `#FFDDAB` / `#C26A00`, `#FFF8DD` | UI only |
+| People | Accent (Safety) | `#FF8246` | Traffic cones, unloading bays, rack beams, contractor hard hat, visitor badge stripe |
+| People | Pants Navy / Pants Gray | `#1B2340` / `#6B7391` | Trousers; navy also for truck chassis, tyres and screens |
+| People | Skin Light / Medium | `#F8D7C4` / `#E7B394` | Skin (light = default) |
+| People | Hair Dark / Brown | `#3B3B3B` / `#7A5230` | Hair (dark = default) |
+| People | Helmet White / Yellow | `#F4F6FB` / `#F5B82E` | Hard hats |
+
+**Not on the sheet, kept from before:**
+- **Reds** for restricted zones and emergency equipment: restricted `#EF9A9A`, restricted floor `#FCE7E7`, barrier `#F29A9A`, extinguisher and hydrant `#E57373`.
+- **Visitor shirt** lilac `#B89DEA`, so visitors stand out.
+- Glass, trunks, bloom and metal greys.
+
+## 3. Exact material table (role name = hex)
+Use these exact values:
+
+```
+ground #EEF1F8  road #BDCDF5  curb #DCE5FA  floor #E6EBF5  concrete #E1DDD5  curb_stone #DDD9D1
+wall #F4F6FB  wall_plinth #B8C8E2  wall_seam #DDE5F2
+roof #5994F9  roof_ridge #3F67CD  roof_light #E3EAFF  bay_cold #5994F9
+door #1753CC  door_slat #154DBF  rack_upright #1753CC
+accent #2F5BE0  accent_light #E3EAFF  accent_soft #E3EAFF  cab #2F5BE0  cab_light #E3EAFF  fabric #2F5BE0
+general_zone #E3EAFF  general_edge #B8C8E2
+fork #F5B82E  fork_dark #E3A71F  helmet #F5B82E  safety_yellow #F5B82E  parking_line #F2D27A  bay_loading #F2D27A
+beam #FF8246  bay_unloading #FF8246  cone #FF8246
+box #E4C7A7  box_top #DABB98  tape #C9A47E  pallet #C3A692  wood #C3A692
+tree #6AB38A  tree_light #88BE9E  tree_lighter #9CC7AD  pine #64A982  pine_mid #7BB292  pine_top #8DBA9F  lawn #E3F9ED
+dark #2A3045  chassis #1B2340  tyre #1B2340  screen #1B2340  steel #8E97AD  hub #CDD2DB
+crate #9DBEF9  crate_slot #819CCE
+cold #D2E2FD  cold_seam #CADAF4  cold_wall #F7F9FB  cold_roof #E8EDF2  cold_door #EEF3F7  handle #9AA6B8  hvac #EEF1F5  fan #B9C3D0
+restricted #EF9A9A  restricted_floor #FCE7E7  barrier_red #F29A9A  safety_red #E57373
+glass #C9DAF8  white #FFFFFF  trailer #FFFFFF  private_zone #C7D0DC (60% opacity)  wheel_stop #CBD1DA  light_green #86D3A0  first_aid #7FC8A9
+trunk #C49C76  palm_trunk #C9A27E  palm_ring #BE966F  coconut #A3B86C  bloom #F7C1D2  soil #B48F6E
+skin #F8D7C4  hair #3B3B3B  eyes #2E3442  reflective #F4F6F8  boots #565C6C  gloves #7C869A  badge #FFFFFF
+```
+Runtime recolor variants: skin `#F8D7C4, #E7B394`; hair `#3B3B3B, #7A5230`.
+
+## 4. Characters (`characters/`, 9 files)
+**Shared body** (1.84 m with hard hat, 1.78 m without):
+- **Legs:** pivots `Leg_L/R` at (±0.105, 0.80, 0). Thigh capsule r 0.085 len 0.22 at −0.17; shin capsule r 0.075 len 0.20 at −0.47; boot box 0.14×0.11×0.28 at −0.745 (z +0.035).
+- **Hips:** box 0.36×0.16×0.22 at y 0.84.
+- **Torso:** pivot y 0.86. Chest: cylinder r 0.20/0.17, h 0.52, 8 sides, z-scaled 0.7, at +0.27. Neck at +0.56.
+- **Arms:** pivots `Arm_L/R` at (±0.245, +0.48), resting z-rotation ±0.06. Sleeve capsule r 0.066 len 0.14 at −0.11; forearm capsule r 0.055 len 0.16 at −0.31; hand icosahedron r 0.066 at −0.47.
+- **Head:** pivot +0.60. Face icosahedron r 0.165 (detail 1, y-scaled 1.05) at +0.15. Eyes r 0.021 at (±0.058, 0.165, 0.152). Back hair: a partial sphere. Roles without a hat also get a full hair cap.
+- **Hard hat:** dome r 0.188 + brim r 0.215 + ridge 0.04×0.045×0.33.
+- **Cap:** dome r 0.182 + visor 0.22×0.02×0.12.
+- **Vest:** cylinder r 0.214/0.186 h 0.42, z-scaled 0.74. Optional reflective bands at +0.12 and +0.31.
+- **ID badge:** 0.07×0.09 at chest-left, with a stripe on top (Primary blue unless noted).
+- **Clips on every character:**
+  - `Walk` (1 s): legs ±0.45 rad, arms ∓0.4 rad, torso bob +0.025 m
+  - `Idle` (2 s)
+  - `Seated` (legs −1.4 rad, arms −0.9 rad)
+
+  Characters holding something keep that arm still in every clip (supervisor: left arm raised to 1.2 rad with the tablet face up; admin: right arm out 0.22 rad over the laptop).
+- **Material roles added for characters:** `shirt`, `pants`, `cap`, `vest`, `belt`, `jacket`, `laptop`, each recolored per role from the table below. The visitor's badge stripe is `accent` recolored to `#FF8246`.
+
+| file | shirt | pants | detail |
+|---|---|---|---|
+| guard | `#1B2340` navy | `#6B7391` | navy cap `#1B2340`, yellow chest band `#F5B82E`, radio on belt |
+| warehouse_staff | `#2F5BE0` | `#1B2340` | vest `#F5B82E` + white reflective bands, hard hat `#F5B82E`, gloves (also the seated forklift operator) |
+| office_staff | white `#F4F6FB` | `#6B7391` | brown hair `#7A5230`, no hat, Primary-blue lanyard + badge, collar |
+| supervisor | `#2F5BE0` | `#6B7391` | white vest `#F4F6FB` with Primary-blue bands, white hard hat `#F4F6FB`, tablet in raised left arm |
+| safety_officer | `#2F5BE0` | `#1B2340` | green vest `#6AB38A` + white reflective bands, white hard hat, brown hair, radio on chest |
+| admin (creates and removes user accounts) | white `#F4F6FB` under a navy blazer `#1B2340` (long sleeves) | `#1B2340` | dark hair, no hat, tie, laptop `#B9C3D0` under the right arm |
+| visitor (from the visitor-request flow) | lilac `#B89DEA` | `#6B7391` | pale-tint vest `#E3EAFF`, white hard hat, badge stripe `#FF8246` |
+| contractor | coveralls `#C3A692` | `#C3A692` | hard hat `#FF8246`, tool belt and pouch `#8A6A4A`, gloves |
+| driver | jacket `#2F5BE0` (long sleeves, zip) | `#1B2340` | cap `#2F5BE0`, phone on belt |
+
+## 5. Vehicles and props
+- **truck.glb** ✅ done: chassis 1.8×0.45×11.2 at y 0.55 (`chassis`) plus 4 axles. Trailer 2.4×3.0×8.6 with its base at **y 1.0**, so the wheels clear it (`trailer`). It has `cab` side stripes (y 1.35–1.75), `cab_light` logo panels with an `accent` logo, rear doors with `steel` locking bars, `safety_red` rear lights, an underrun bumper and mudguards. Cab 2.4×2.5×2.4 at y 0.55, from z 8.8 (`cab`). The cab is a **hollow shell** with wheel arches, a roof fairing, mirrors, grille, headlights, bumper, steps, fuel tank and an interior (dashboard, two `fabric` seats, steering wheel). Glass windshield and side windows are the one transparent exception, at **30% opacity**, so the driver shows. 8 wheels r 0.48 (z 1.3, 2.5, 7.3, 10.0, x ±1.05). Nodes: `DockPoint` at the rear (0, 1.0, −5.6) and `DriverSeat` (left-hand drive, x +0.55). Origin at the center (rear at z −5.6). No clips.
+- **truck_with_driver.glb** ✅ done: the truck with the `driver` character seated at `DriverSeat` (arms to the wheel). Clips: Walk, Idle, Seated.
+- **forklift.glb** ✅ done: body 1.2×0.85×2.1 (`fork`) and counterweight (`fork_dark`). Seat and seat back, steering column and wheel, dashboard, 4 guard posts, an overhead guard at 2.45 m with slats (`dark`), work lights and a `safety_red` beacon. Mast rails 0.14×2.8 (`steel`) with cross-ties; `Forks` group (carriage + 2 tines) that the app can raise. Wheels r 0.32, `OperatorSeat` node. Origin at the base center. No clips.
+- **forklift_with_operator.glb** ✅ done: the forklift with a seated `warehouse_staff` member at `OperatorSeat` and a pallet_boxes load on the forks. Clips: Walk, Idle, Seated.
+- **props/:**
+  - pallet (1.2×0.14×1.2, three runners plus a deck); pallet_boxes (4 boxes 0.54×0.42×0.54, a top box 1.12×0.38×0.54, tape)
+  - crate (0.9×0.38×0.6 with handle slots); crate_stack (3+2+2)
+  - pallet_rack (2 bays) and pallet_rack_single: uprights 0.12 at every 2.6 m, 4.2 tall, depth 1.1; beams at 0.1, 1.5, 2.9; loaded with pallet-boxes and crates
+  - map_pin: head r 0.55 at 2.4 m, cone down to the ground, white dot facing +Z, accent rings r 1.1 (15%) and 0.55 (30%)
+  - selection_ring: ring 0.7–0.85 (50%) and disc r 0.62 (20%)
+
+## 6. Nature, structures, ground, zones
+- **nature/:**
+  - **tree_broadleaf:** trunk 0.26×1.5; gem canopies r 1.35 @2.5 (hu 1.0, hd 0.75), r 0.85 @(0.55, 2.25, 0.45), r 0.75 @(−0.25, 3.25, −0.2), using `tree`, `tree_light`, `tree_lighter`. Also `_small` (×0.8) and `_large` (×1.2).
+  - **tree_pine:** three 8-sided cones.
+  - **tree_palm:** 7 leaning trunk segments, 8 kite fronds, 2 coconuts.
+  - **tree_flowering:** broadleaf in `bloom` with white blossoms.
+  - **hedge_row** (6.2×1.25×1.1), **planter** (2.6 m concrete box with shrubs), **grass_patch** (r 2.2).
+- **structures/:**
+  - **gate_guardhouse** ✅ done: 2.6 m cube with window bands on three sides, door at the back, `roof` slab with an `accent` trim. `safety_yellow` barrier post, `BarrierArm` 6 m long in `white`/`barrier_red` segments pivoting about Z at the post (open angle 1.45 rad), rest post. Clips: `BarrierOpen`, `BarrierClose` (use them for guard approval at the gate).
+- **ground/ (8, `assets/ground.mjs`):** roads are **7 m wide** (two 3.5 m lanes) with 0.25 m `curb_stone` curbs topped in `curb`, `white` edge lines and `white` centre dashes (1 m every 1.8 m). All ground pieces have their base at y = 0 (road surface 5 cm up, curbs to 0.16 m) so they sit on the site ground without z-fighting.
+  - **road_segment** 10 × 7 (along X). **road_crosswalk** 10 × 7: 7 zebra stripes 3 m long, stop lines on the approach lanes.
+  - **road_corner** 7 × 7: 90° turn joining +X and +Z, outer curb on the other two sides, a curb post on the inner corner. **road_t_junction** 7 × 7: through road along X, branch to +Z, curb on −Z, a dashed give-way line across the branch mouth.
+  - **yard_tile** 10 × 10: `concrete` apron with `curb_stone` joint lines every 5 m, tiled to fill yards.
+  - **parking_general** (car parking): a row of 5 bays 2.5 × 5 m on `road`, `white` lines, `wheel_stop`s, and a `steel` post with an `accent` sign carrying a `white` P. Bays open to +Z; repeat rows for bigger car parks.
+  - **parking_bay_loading / parking_bay_unloading:** outdoor truck bays sized for the 11.4 m truck, **4×14 m**. `road` base, `parking_line` side lines and entry line, a 0.8 m stripe at the door end (`bay_loading` yellow, `bay_unloading` orange), a `wheel_stop` 1.4 m from the door end and a `white` chevron pointing to the door. Origin at the door-end centre, bay extends along +Z. `userData.bayType`.
+- **zones/ (6, one style: floor fill, border, corner sign post with a 1.8 m `steel` pole and a 0.7×0.45 panel):**
+  - **zone_general** 8×6: `general_zone` floor, dashed `general_edge` border, `accent` sign.
+  - **zone_restricted** 8×6: `restricted_floor` floor, solid `restricted` border, diagonal `restricted` hatching in the corners, square `restricted` barrier posts (white bands, `dark` base) about every 2.6 m with a `barrier_red` rope at 0.92 m, and a `restricted` no-entry sign (white bar).
+  - **zone_private** 6×2.6×5: frosted `private_zone` block at 60% plus a `white` top at 30% (both `transparent`, `depthWrite: false`), an opaque `private_zone` floor with a `dark` outline, and a `dark` sign just outside one corner.
+  - **zone_loading / zone_unloading** 8×6 (indoor or outdoor): a 2 cm floor fill (`bay_loading` yellow = outbound, `bay_unloading` orange = inbound), a `white` dashed border 0.25 m in from the edge, two `white` chevrons (loading points toward the door at +Z, unloading points away from it), and a sign in the zone color. These replace built-in loading docks: each site places them at its doors.
+  - **zone_cold** 8×6: `cold` floor, dashed `bay_cold` border, a `white` snowflake (3 crossing bars with ticks), `bay_cold` sign. Replaces the cold warehouses: place it inside either warehouse at any size.
+  - All zones: origin at the base center, `userData.zoneType`. Other sizes come from the same generator (`assets/zones.mjs`, W and D parameters) rather than stretching the model, so borders and arrows keep their proportions.
+
+## 7. Warehouse design language, doors and buildings
+For consistency there are **exactly two warehouse designs and two office designs**, all configurable. The real client buildings are unknown, so size, height, door count and floors come from the site configuration instead of separate models. **Loading, unloading and cold storage are zones** (section 6), placed inside or outside the buildings, which keeps plotting simple. Warehouses come from `build/assets/warehouses_generic.mjs`; offices from `build/assets/offices.mjs`. **Done:** `warehouse_side_doors` and `warehouse_end_doors`.
+
+**Configuration limits (suggested):**
+- Warehouses: width and length free (doors and windows are spaced to fit); **eave height 5–12 m, default 6.5 m**. Typical warehouses are 6–12 m to the eave, and modern logistics buildings 9–12 m. The ridge adds W/2 × 0.36 on top (about 3–5 m).
+- Office and admin buildings: **1–5 floors at 3.6 m** (about 19 m plus parapet or crown). 1 floor stays a single storey; 2 or more stack identical floors, and the roof (rooftop unit or crown) sits on the top floor. Warehouse sites rarely go above 3 floors; above 5 the building stops matching the site.
+
+### 7.1 Design language (all warehouses)
+- **Shell:** span W × length L, eave height 6.5 m, roof pitch 0.36 (rise = W/2 × 0.36, about 20°), ridge along the length. Walls 0.3 thick in `wall`; gable end walls are pentagons up to the roofline. Floor slab `floor`, 0.15 thick. Hollow inside.
+- **Walls:** 0.9 m `wall_plinth` band, 4 cm proud. 0.16 m `wall_plinth` corner trims. Vertical `wall_seam` cladding lines every 1.5 m, up to the roofline on gable ends (doors simply cover them).
+- **Roof** (`Roof` group, the app can hide it): two slopes 0.2 thick with a 0.55 m eave overhang and 0.4 m at the gable ends. Standing seams every 2 m, rake trims along the gable edges and a triangular ridge cap, all in `roof_ridge`. `roof_light` gutters along both eaves.
+- **High ribbon windows:** 0.8 m `glass` band, 0.65 m below the eave, with `white` mullions every 2 m in a `wall_plinth` frame, on both eave walls.
+- **Gable peaks:** an `accent` logo disc (white ring and warehouse glyph) on the front gable and a `wall_plinth` louvre vent with `door_slat` slats on the back gable.
+- **Doors:** every warehouse uses the simple door set (section 7.2), placed by wall and position in the generator: large doors for vehicles, single doors for people.
+- **userData:** `roofType: 'gable'`, `footprint`, `eaveHeight`, `ridgeHeight`, `floorHeight`, `doors` (list of door type, wall and position). Origin at the base center; the front gable faces +Z.
+
+### 7.2 doors/ (4, one simple style, optional add-ons)
+Each door is a `wall_plinth` frame, a `door` panel and a `roof_ridge` canopy, with `door_slat` lines on the big doors and a small `glass` window and `steel` handle on the people doors. Origin at the base center of the opening on the wall's outer face (z = 0 is the wall surface), front +Z, y = 0 at ground. Node `AccessPoint` 1 m in front. `userData = { opening, slotWidth, mount: 'wall_face', role: 'general' }`; the app sets `role` to `loading` or `unloading`. ≤ 300 triangles.
+- **door_large** 5×5 (vehicles) · **door_medium** 3×3 (forklifts) · **door_single** 1×2.2 (people) · **door_double** 1.8×2.4 (entrances, offices)
+- The same set is built into every warehouse and office block, and the app can also stick one onto any wall when a site needs an extra door (no slot system).
+- **On hold:** door slots and per-site door configs. If a client needs a specific door layout, the generator outputs that building with those doors instead.
+
+### 7.3 buildings/ (4, default sizes; any size via the module)
+- **warehouse_side_doors** ✅ done (default 32×18, eave 6.5): large doors along the long +Z side (count from config, default 3), door_single at both ends of that side and one at the back, windows at the back, logo and vent in the gables.
+- **warehouse_end_doors** ✅ done (default 24×36, eave 6.5): door_large in each gable end, 2 door_single at the front and 1 at the back, windows on both sides.
+- **office_building** ✅ done (16×10): flat roof, entrance (door_double) on the long +Z side, door_single at the back, rooftop unit.
+- **Stacking (both office designs):** one GLB holds all 5 storeys as `Floor_1`…`Floor_5` (walls, bands, slab, windows; doors in `Floor_1`) plus a `Roof` group modelled on top of floor 5. To show n floors the app hides `Floor_k` for k > n and moves `Roof` down by (5 − n) × 3.6 m. Heights: 5.0 / 8.6 / 12.2 / 15.8 / 19.4 m. The rule is in `userData.stacking`.
+- **admin_building** ✅ done (12×12): the same office style, square, with an `accent` parapet and an `accent` `Crown` group modelled for 5 floors. The app scales `Crown` in y by (0.5 + 0.25n) / 1.75 (and x, z by 0.72 for n = 1) and hides `Antenna` below 3 floors.
+- **Office blocks** (flat roof): 3.6 m floors, window grid on all sides, slab bands, roof with a parapet, rooftop unit, Primary-blue entrance canopy (door_double) and a door_single at the back. Windows have `white` sills. Walls, plinth and doors match the warehouse design language.
+
+## 8. Furniture
+- **furniture_warehouse/ (14):** shelving_unit, workbench, packing_table, conveyor_2m, pallet_jack, hand_truck, safety_cabinet (yellow), fire_extinguisher (red, on a wall plate), first_aid_station, lockers_3door (`accent_soft`), trash_recycling_bins, wet_floor_sign, floor_safety_marking (yellow/navy stripes + arrow), forklift_charger.
+- **furniture_office/ (12):** desk_with_chair, office_chair, meeting_table_6, sofa, reception_counter, filing_cabinet, printer, water_dispenser, potted_plant, guard_cctv_desk (3 screens), whiteboard, bookshelf.
+- **furniture_outdoor/ (17):** bench, bollard, traffic_cone, plastic_barrier, lamp_post, cctv_pole, signboard, bike_rack, rest_shelter, outdoor_bins, fence_panel_2m, fence_gate, generator_set, water_tank, flagpole, speed_bump, fire_hydrant.
+
+Real-world sizes, ≤ 800 triangles, palette roles only.
+
+## 9. Batches, previews and packaging
+1. Characters → 2. Vehicles and props → 3. Nature → 4. Structures, ground and zones (including the loading and unloading zones and truck bays) → 5. Doors and buildings (done) and the `rms-3d` module packaging, plus room partitions → 6. Warehouse and office furniture → 7. Outdoor furniture → 8. Packaging (only when I ask).
+
+**Preview images, one per group (do NOT merge them into a single catalog image):**
+- `characters.png`, `vehicles_props.png`, `nature.png`, `structures_ground_zones.png`, `doors.png` (each door on a wall piece with a worker for scale), `loading_bays.png` (zones, truck bays and an example site), `buildings.png`, `offices.png`, `buildings_lineup.png`, `furniture_warehouse.png`, `furniture_office.png`, `furniture_outdoor.png`
+- Style: background `#EEF1F8`, white cards, DejaVu Sans labels, title "<Group> · Warehouse blue", orthographic 3/4 view (yaw about −0.65, pitch about 0.48), each asset scaled to fill its card
+- Send each group's image separately so every asset is clearly visible
+
+**Package layout:**
+```
+rms-assets/warehouse_blue/{characters,vehicles,props,nature,structures,ground,zones,doors,rooms,buildings,furniture_warehouse,furniture_office,furniture_outdoor,previews}/
+rms-assets/warehouse_blue/manifest.json   (file, label, category, triangles, sizeMeters, meshes, clips, bytes)
+rms-assets/palettes.json  (warehouse_blue only)   rms-assets/README.md   rms-assets/build/   rms-assets/rms-3d/ (the shared module)
+```
+**Total: 97 models plus the `rms-3d` module** (see the checklist at the top: all 97 done). **Next:** wrap the generators as the `rms-3d` package, unless I say otherwise.

@@ -1,0 +1,1509 @@
+{
+ "palette": "warehouse_blue",
+ "generated": "2026-12-03",
+ "count": 97,
+ "assets": [
+  {
+   "file": "buildings/admin_building.glb",
+   "label": "admin_building",
+   "category": "buildings",
+   "triangles": 1332,
+   "sizeMeters": [
+    12.08,
+    22.57,
+    13.42
+   ],
+   "meshes": 43,
+   "clips": [],
+   "bytes": 123868,
+   "minY": 0
+  },
+  {
+   "file": "buildings/office_building.glb",
+   "label": "office_building",
+   "category": "buildings",
+   "triangles": 1432,
+   "sizeMeters": [
+    16.08,
+    19.36,
+    11.42
+   ],
+   "meshes": 42,
+   "clips": [],
+   "bytes": 130504,
+   "minY": 0
+  },
+  {
+   "file": "buildings/warehouse_end_doors.glb",
+   "label": "warehouse_end_doors",
+   "category": "buildings",
+   "triangles": 1344,
+   "sizeMeters": [
+    25.44,
+    11.13,
+    38.5
+   ],
+   "meshes": 40,
+   "clips": [],
+   "bytes": 125396,
+   "minY": 0
+  },
+  {
+   "file": "buildings/warehouse_side_doors.glb",
+   "label": "warehouse_side_doors",
+   "category": "buildings",
+   "triangles": 1248,
+   "sizeMeters": [
+    33,
+    10.05,
+    19.97
+   ],
+   "meshes": 44,
+   "clips": [],
+   "bytes": 121724,
+   "minY": 0
+  },
+  {
+   "file": "characters/admin.glb",
+   "label": "admin",
+   "category": "characters",
+   "triangles": 1340,
+   "sizeMeters": [
+    0.75,
+    1.8,
+    0.36
+   ],
+   "meshes": 20,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 119004,
+   "minY": 0
+  },
+  {
+   "file": "characters/contractor.glb",
+   "label": "contractor",
+   "category": "characters",
+   "triangles": 1392,
+   "sizeMeters": [
+    0.67,
+    1.88,
+    0.43
+   ],
+   "meshes": 20,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 123192,
+   "minY": 0
+  },
+  {
+   "file": "characters/driver.glb",
+   "label": "driver",
+   "category": "characters",
+   "triangles": 1316,
+   "sizeMeters": [
+    0.67,
+    1.84,
+    0.44
+   ],
+   "meshes": 20,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 117548,
+   "minY": 0
+  },
+  {
+   "file": "characters/guard.glb",
+   "label": "guard",
+   "category": "characters",
+   "triangles": 1372,
+   "sizeMeters": [
+    0.67,
+    1.84,
+    0.44
+   ],
+   "meshes": 20,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 121532,
+   "minY": 0
+  },
+  {
+   "file": "characters/office_staff.glb",
+   "label": "office_staff",
+   "category": "characters",
+   "triangles": 1328,
+   "sizeMeters": [
+    0.67,
+    1.8,
+    0.36
+   ],
+   "meshes": 17,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 116084,
+   "minY": 0
+  },
+  {
+   "file": "characters/safety_officer.glb",
+   "label": "safety_officer",
+   "category": "characters",
+   "triangles": 1452,
+   "sizeMeters": [
+    0.67,
+    1.88,
+    0.43
+   ],
+   "meshes": 21,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 128224,
+   "minY": 0
+  },
+  {
+   "file": "characters/supervisor.glb",
+   "label": "supervisor",
+   "category": "characters",
+   "triangles": 1452,
+   "sizeMeters": [
+    0.71,
+    1.88,
+    0.82
+   ],
+   "meshes": 21,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 128136,
+   "minY": 0
+  },
+  {
+   "file": "characters/visitor.glb",
+   "label": "visitor",
+   "category": "characters",
+   "triangles": 1364,
+   "sizeMeters": [
+    0.67,
+    1.88,
+    0.43
+   ],
+   "meshes": 19,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 120232,
+   "minY": 0
+  },
+  {
+   "file": "characters/warehouse_staff.glb",
+   "label": "warehouse_staff",
+   "category": "characters",
+   "triangles": 1428,
+   "sizeMeters": [
+    0.67,
+    1.88,
+    0.43
+   ],
+   "meshes": 22,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 127280,
+   "minY": 0
+  },
+  {
+   "file": "doors/door_double.glb",
+   "label": "door_double",
+   "category": "doors",
+   "triangles": 66,
+   "sizeMeters": [
+    2.4,
+    2.74,
+    0.77
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 9704,
+   "minY": 0
+  },
+  {
+   "file": "doors/door_large.glb",
+   "label": "door_large",
+   "category": "doors",
+   "triangles": 48,
+   "sizeMeters": [
+    5.6,
+    5.34,
+    1.25
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 6836,
+   "minY": 0
+  },
+  {
+   "file": "doors/door_medium.glb",
+   "label": "door_medium",
+   "category": "doors",
+   "triangles": 42,
+   "sizeMeters": [
+    3.6,
+    3.34,
+    0.95
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 6452,
+   "minY": 0
+  },
+  {
+   "file": "doors/door_single.glb",
+   "label": "door_single",
+   "category": "doors",
+   "triangles": 50,
+   "sizeMeters": [
+    1.6,
+    2.54,
+    0.65
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 7768,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/bookshelf.glb",
+   "label": "bookshelf",
+   "category": "furniture_office",
+   "triangles": 528,
+   "sizeMeters": [
+    0.9,
+    2,
+    0.35
+   ],
+   "meshes": 8,
+   "clips": [],
+   "bytes": 44304,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/desk_with_chair.glb",
+   "label": "desk_with_chair",
+   "category": "furniture_office",
+   "triangles": 194,
+   "sizeMeters": [
+    1.4,
+    1.22,
+    1.19
+   ],
+   "meshes": 10,
+   "clips": [],
+   "bytes": 21656,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/filing_cabinet.glb",
+   "label": "filing_cabinet",
+   "category": "furniture_office",
+   "triangles": 76,
+   "sizeMeters": [
+    0.45,
+    1.32,
+    0.63
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 8996,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/guard_cctv_desk.glb",
+   "label": "guard_cctv_desk",
+   "category": "furniture_office",
+   "triangles": 282,
+   "sizeMeters": [
+    1.8,
+    1.22,
+    1.29
+   ],
+   "meshes": 14,
+   "clips": [],
+   "bytes": 30604,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/meeting_table_6.glb",
+   "label": "meeting_table_6",
+   "category": "furniture_office",
+   "triangles": 492,
+   "sizeMeters": [
+    2.4,
+    1.05,
+    2.25
+   ],
+   "meshes": 14,
+   "clips": [],
+   "bytes": 45232,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/office_chair.glb",
+   "label": "office_chair",
+   "category": "furniture_office",
+   "triangles": 96,
+   "sizeMeters": [
+    0.57,
+    1.01,
+    0.57
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 10980,
+   "minY": 0.04
+  },
+  {
+   "file": "furniture_office/potted_plant.glb",
+   "label": "potted_plant",
+   "category": "furniture_office",
+   "triangles": 132,
+   "sizeMeters": [
+    0.59,
+    1.42,
+    0.64
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 13948,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/printer.glb",
+   "label": "printer",
+   "category": "furniture_office",
+   "triangles": 74,
+   "sizeMeters": [
+    0.55,
+    1.01,
+    0.71
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 9564,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/reception_counter.glb",
+   "label": "reception_counter",
+   "category": "furniture_office",
+   "triangles": 314,
+   "sizeMeters": [
+    2.5,
+    1.22,
+    1.44
+   ],
+   "meshes": 12,
+   "clips": [],
+   "bytes": 32184,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/sofa.glb",
+   "label": "sofa",
+   "category": "furniture_office",
+   "triangles": 120,
+   "sizeMeters": [
+    2,
+    0.95,
+    0.85
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 11176,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/water_dispenser.glb",
+   "label": "water_dispenser",
+   "category": "furniture_office",
+   "triangles": 140,
+   "sizeMeters": [
+    0.32,
+    1.38,
+    0.41
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 14828,
+   "minY": 0
+  },
+  {
+   "file": "furniture_office/whiteboard.glb",
+   "label": "whiteboard",
+   "category": "furniture_office",
+   "triangles": 92,
+   "sizeMeters": [
+    1.9,
+    1.9,
+    0.6
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 10596,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/bench.glb",
+   "label": "bench",
+   "category": "furniture_outdoor",
+   "triangles": 108,
+   "sizeMeters": [
+    1.8,
+    0.89,
+    0.42
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 9636,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/bike_rack.glb",
+   "label": "bike_rack",
+   "category": "furniture_outdoor",
+   "triangles": 204,
+   "sizeMeters": [
+    2.1,
+    0.84,
+    0.65
+   ],
+   "meshes": 1,
+   "clips": [],
+   "bytes": 15900,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/bollard.glb",
+   "label": "bollard",
+   "category": "furniture_outdoor",
+   "triangles": 96,
+   "sizeMeters": [
+    0.36,
+    1,
+    0.36
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 8904,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/cctv_pole.glb",
+   "label": "cctv_pole",
+   "category": "furniture_outdoor",
+   "triangles": 152,
+   "sizeMeters": [
+    0.81,
+    4.75,
+    0.95
+   ],
+   "meshes": 9,
+   "clips": [],
+   "bytes": 17496,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/fence_gate.glb",
+   "label": "fence_gate",
+   "category": "furniture_outdoor",
+   "triangles": 396,
+   "sizeMeters": [
+    4.49,
+    2.38,
+    0.35
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 31864,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/fence_panel_2m.glb",
+   "label": "fence_panel_2m",
+   "category": "furniture_outdoor",
+   "triangles": 228,
+   "sizeMeters": [
+    2.17,
+    2.1,
+    0.25
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 18392,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/fire_hydrant.glb",
+   "label": "fire_hydrant",
+   "category": "furniture_outdoor",
+   "triangles": 256,
+   "sizeMeters": [
+    0.3,
+    0.67,
+    0.32
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 21900,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/flagpole.glb",
+   "label": "flagpole",
+   "category": "furniture_outdoor",
+   "triangles": 84,
+   "sizeMeters": [
+    1.85,
+    8.33,
+    0.6
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 9332,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/generator_set.glb",
+   "label": "generator_set",
+   "category": "furniture_outdoor",
+   "triangles": 106,
+   "sizeMeters": [
+    3.1,
+    2.1,
+    1.3
+   ],
+   "meshes": 7,
+   "clips": [],
+   "bytes": 13680,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/lamp_post.glb",
+   "label": "lamp_post",
+   "category": "furniture_outdoor",
+   "triangles": 70,
+   "sizeMeters": [
+    0.45,
+    6.3,
+    1.6
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 8520,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/outdoor_bins.glb",
+   "label": "outdoor_bins",
+   "category": "furniture_outdoor",
+   "triangles": 176,
+   "sizeMeters": [
+    1.4,
+    0.96,
+    0.7
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 16284,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/plastic_barrier.glb",
+   "label": "plastic_barrier",
+   "category": "furniture_outdoor",
+   "triangles": 36,
+   "sizeMeters": [
+    1.5,
+    0.95,
+    0.45
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 4432,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/rest_shelter.glb",
+   "label": "rest_shelter",
+   "category": "furniture_outdoor",
+   "triangles": 144,
+   "sizeMeters": [
+    3.44,
+    2.72,
+    2.44
+   ],
+   "meshes": 7,
+   "clips": [],
+   "bytes": 16364,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/signboard.glb",
+   "label": "signboard",
+   "category": "furniture_outdoor",
+   "triangles": 180,
+   "sizeMeters": [
+    2,
+    2.2,
+    0.09
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 15632,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/speed_bump.glb",
+   "label": "speed_bump",
+   "category": "furniture_outdoor",
+   "triangles": 108,
+   "sizeMeters": [
+    4,
+    0.06,
+    0.5
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 9596,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/traffic_cone.glb",
+   "label": "traffic_cone",
+   "category": "furniture_outdoor",
+   "triangles": 92,
+   "sizeMeters": [
+    0.38,
+    0.73,
+    0.38
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 9388,
+   "minY": 0
+  },
+  {
+   "file": "furniture_outdoor/water_tank.glb",
+   "label": "water_tank",
+   "category": "furniture_outdoor",
+   "triangles": 398,
+   "sizeMeters": [
+    2.04,
+    4.15,
+    2.04
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 31888,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/conveyor_2m.glb",
+   "label": "conveyor_2m",
+   "category": "furniture_warehouse",
+   "triangles": 408,
+   "sizeMeters": [
+    2,
+    1.13,
+    0.69
+   ],
+   "meshes": 16,
+   "clips": [],
+   "bytes": 42188,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/fire_extinguisher.glb",
+   "label": "fire_extinguisher",
+   "category": "furniture_warehouse",
+   "triangles": 156,
+   "sizeMeters": [
+    0.4,
+    1.02,
+    0.19
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 14556,
+   "minY": 0.45
+  },
+  {
+   "file": "furniture_warehouse/first_aid_station.glb",
+   "label": "first_aid_station",
+   "category": "furniture_warehouse",
+   "triangles": 122,
+   "sizeMeters": [
+    0.8,
+    2.2,
+    0.85
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 12832,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/floor_safety_marking.glb",
+   "label": "floor_safety_marking",
+   "category": "furniture_warehouse",
+   "triangles": 133,
+   "sizeMeters": [
+    4.19,
+    0.01,
+    1.6
+   ],
+   "meshes": 10,
+   "clips": [],
+   "bytes": 17412,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/forklift_charger.glb",
+   "label": "forklift_charger",
+   "category": "furniture_warehouse",
+   "triangles": 134,
+   "sizeMeters": [
+    1.8,
+    1.35,
+    3.33
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 14912,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/hand_truck.glb",
+   "label": "hand_truck",
+   "category": "furniture_warehouse",
+   "triangles": 184,
+   "sizeMeters": [
+    0.6,
+    1.27,
+    0.51
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 18416,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/lockers_3door.glb",
+   "label": "lockers_3door",
+   "category": "furniture_warehouse",
+   "triangles": 96,
+   "sizeMeters": [
+    0.91,
+    1.85,
+    0.53
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 11212,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/packing_table.glb",
+   "label": "packing_table",
+   "category": "furniture_warehouse",
+   "triangles": 232,
+   "sizeMeters": [
+    1.8,
+    1.54,
+    0.93
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 21900,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/pallet_jack.glb",
+   "label": "pallet_jack",
+   "category": "furniture_warehouse",
+   "triangles": 168,
+   "sizeMeters": [
+    0.72,
+    1.46,
+    1.7
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 17528,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/safety_cabinet.glb",
+   "label": "safety_cabinet",
+   "category": "furniture_warehouse",
+   "triangles": 58,
+   "sizeMeters": [
+    1.1,
+    1.75,
+    0.63
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 8484,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/shelving_unit.glb",
+   "label": "shelving_unit",
+   "category": "furniture_warehouse",
+   "triangles": 228,
+   "sizeMeters": [
+    2,
+    2.01,
+    0.6
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 20480,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/trash_recycling_bins.glb",
+   "label": "trash_recycling_bins",
+   "category": "furniture_warehouse",
+   "triangles": 150,
+   "sizeMeters": [
+    1.46,
+    0.96,
+    0.54
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 14152,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/wet_floor_sign.glb",
+   "label": "wet_floor_sign",
+   "category": "furniture_warehouse",
+   "triangles": 84,
+   "sizeMeters": [
+    0.3,
+    0.66,
+    0.34
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 10052,
+   "minY": 0
+  },
+  {
+   "file": "furniture_warehouse/workbench.glb",
+   "label": "workbench",
+   "category": "furniture_warehouse",
+   "triangles": 156,
+   "sizeMeters": [
+    2,
+    1.72,
+    0.8
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 15516,
+   "minY": 0
+  },
+  {
+   "file": "ground/parking_bay_loading.glb",
+   "label": "parking_bay_loading",
+   "category": "ground",
+   "triangles": 75,
+   "sizeMeters": [
+    4.4,
+    0.14,
+    14
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 9532,
+   "minY": 0
+  },
+  {
+   "file": "ground/parking_bay_unloading.glb",
+   "label": "parking_bay_unloading",
+   "category": "ground",
+   "triangles": 75,
+   "sizeMeters": [
+    4.4,
+    0.14,
+    14
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 9536,
+   "minY": 0
+  },
+  {
+   "file": "ground/parking_general.glb",
+   "label": "parking_general",
+   "category": "ground",
+   "triangles": 228,
+   "sizeMeters": [
+    13.5,
+    2.6,
+    5.4
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 20524,
+   "minY": 0
+  },
+  {
+   "file": "ground/road_corner.glb",
+   "label": "road_corner",
+   "category": "ground",
+   "triangles": 156,
+   "sizeMeters": [
+    7.5,
+    0.16,
+    7.5
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 14428,
+   "minY": 0
+  },
+  {
+   "file": "ground/road_crosswalk.glb",
+   "label": "road_crosswalk",
+   "category": "ground",
+   "triangles": 216,
+   "sizeMeters": [
+    10,
+    0.16,
+    7.5
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 18752,
+   "minY": 0
+  },
+  {
+   "file": "ground/road_segment.glb",
+   "label": "road_segment",
+   "category": "ground",
+   "triangles": 144,
+   "sizeMeters": [
+    10,
+    0.16,
+    7.5
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 13552,
+   "minY": 0
+  },
+  {
+   "file": "ground/road_t_junction.glb",
+   "label": "road_t_junction",
+   "category": "ground",
+   "triangles": 204,
+   "sizeMeters": [
+    7.5,
+    0.16,
+    7.5
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 17920,
+   "minY": 0
+  },
+  {
+   "file": "ground/yard_tile.glb",
+   "label": "yard_tile",
+   "category": "ground",
+   "triangles": 84,
+   "sizeMeters": [
+    10.01,
+    0.05,
+    10.01
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 7972,
+   "minY": 0
+  },
+  {
+   "file": "nature/grass_patch.glb",
+   "label": "grass_patch",
+   "category": "nature",
+   "triangles": 128,
+   "sizeMeters": [
+    4.29,
+    0.3,
+    4.4
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 12244,
+   "minY": 0
+  },
+  {
+   "file": "nature/hedge_row.glb",
+   "label": "hedge_row",
+   "category": "nature",
+   "triangles": 156,
+   "sizeMeters": [
+    6.27,
+    1.3,
+    1.24
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 13300,
+   "minY": 0
+  },
+  {
+   "file": "nature/planter.glb",
+   "label": "planter",
+   "category": "nature",
+   "triangles": 96,
+   "sizeMeters": [
+    2.6,
+    1.3,
+    1
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 10588,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_broadleaf.glb",
+   "label": "tree_broadleaf",
+   "category": "nature",
+   "triangles": 96,
+   "sizeMeters": [
+    2.46,
+    3.81,
+    2.7
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 10772,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_broadleaf_large.glb",
+   "label": "tree_broadleaf_large",
+   "category": "nature",
+   "triangles": 96,
+   "sizeMeters": [
+    2.95,
+    4.57,
+    3.24
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 10824,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_broadleaf_small.glb",
+   "label": "tree_broadleaf_small",
+   "category": "nature",
+   "triangles": 96,
+   "sizeMeters": [
+    1.96,
+    3.05,
+    2.16
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 10836,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_flowering.glb",
+   "label": "tree_flowering",
+   "category": "nature",
+   "triangles": 336,
+   "sizeMeters": [
+    2.46,
+    3.88,
+    2.7
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 27144,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_palm.glb",
+   "label": "tree_palm",
+   "category": "nature",
+   "triangles": 300,
+   "sizeMeters": [
+    4.31,
+    4.46,
+    4.31
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 26508,
+   "minY": 0
+  },
+  {
+   "file": "nature/tree_pine.glb",
+   "label": "tree_pine",
+   "category": "nature",
+   "triangles": 72,
+   "sizeMeters": [
+    2.8,
+    4.4,
+    2.8
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 8976,
+   "minY": 0
+  },
+  {
+   "file": "props/crate.glb",
+   "label": "crate",
+   "category": "props",
+   "triangles": 32,
+   "sizeMeters": [
+    0.9,
+    0.4,
+    0.6
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 4156,
+   "minY": 0
+  },
+  {
+   "file": "props/crate_stack.glb",
+   "label": "crate_stack",
+   "category": "props",
+   "triangles": 224,
+   "sizeMeters": [
+    2.74,
+    1.2,
+    0.6
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 18012,
+   "minY": 0
+  },
+  {
+   "file": "props/map_pin.glb",
+   "label": "map_pin",
+   "category": "props",
+   "triangles": 324,
+   "sizeMeters": [
+    2.2,
+    2.95,
+    2.2
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 26964,
+   "minY": 0
+  },
+  {
+   "file": "props/pallet.glb",
+   "label": "pallet",
+   "category": "props",
+   "triangles": 96,
+   "sizeMeters": [
+    1.2,
+    0.14,
+    1.2
+   ],
+   "meshes": 1,
+   "clips": [],
+   "bytes": 8036,
+   "minY": 0
+  },
+  {
+   "file": "props/pallet_boxes.glb",
+   "label": "pallet_boxes",
+   "category": "props",
+   "triangles": 228,
+   "sizeMeters": [
+    1.2,
+    0.95,
+    1.2
+   ],
+   "meshes": 4,
+   "clips": [],
+   "bytes": 19760,
+   "minY": 0
+  },
+  {
+   "file": "props/pallet_rack.glb",
+   "label": "pallet_rack",
+   "category": "props",
+   "triangles": 708,
+   "sizeMeters": [
+    5.32,
+    4.2,
+    1.1
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 55764,
+   "minY": 0
+  },
+  {
+   "file": "props/pallet_rack_single.glb",
+   "label": "pallet_rack_single",
+   "category": "props",
+   "triangles": 384,
+   "sizeMeters": [
+    2.72,
+    4.2,
+    1.1
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 32492,
+   "minY": 0
+  },
+  {
+   "file": "props/selection_ring.glb",
+   "label": "selection_ring",
+   "category": "props",
+   "triangles": 96,
+   "sizeMeters": [
+    1.7,
+    0.01,
+    1.7
+   ],
+   "meshes": 2,
+   "clips": [],
+   "bytes": 8888,
+   "minY": 0.006
+  },
+  {
+   "file": "rooms/room_partition.glb",
+   "label": "room_partition",
+   "category": "rooms",
+   "triangles": 242,
+   "sizeMeters": [
+    8,
+    3.04,
+    6
+   ],
+   "meshes": 7,
+   "clips": [],
+   "bytes": 23396,
+   "minY": 0
+  },
+  {
+   "file": "structures/gate_guardhouse.glb",
+   "label": "gate_guardhouse",
+   "category": "structures",
+   "triangles": 300,
+   "sizeMeters": [
+    9.72,
+    2.92,
+    3.24
+   ],
+   "meshes": 15,
+   "clips": [
+    "BarrierOpen",
+    "BarrierClose"
+   ],
+   "bytes": 33860,
+   "minY": 0
+  },
+  {
+   "file": "vehicles/forklift.glb",
+   "label": "forklift",
+   "category": "vehicles",
+   "triangles": 754,
+   "sizeMeters": [
+    1.28,
+    2.9,
+    3.8
+   ],
+   "meshes": 19,
+   "clips": [],
+   "bytes": 68692,
+   "minY": 0
+  },
+  {
+   "file": "vehicles/forklift_with_operator.glb",
+   "label": "forklift_with_operator",
+   "category": "vehicles",
+   "triangles": 2362,
+   "sizeMeters": [
+    1.28,
+    2.9,
+    3.85
+   ],
+   "meshes": 45,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 211752,
+   "minY": 0
+  },
+  {
+   "file": "vehicles/truck.glb",
+   "label": "truck",
+   "category": "vehicles",
+   "triangles": 1596,
+   "sizeMeters": [
+    3.02,
+    4,
+    11.41
+   ],
+   "meshes": 39,
+   "clips": [],
+   "bytes": 143404,
+   "minY": 0
+  },
+  {
+   "file": "vehicles/truck_with_driver.glb",
+   "label": "truck_with_driver",
+   "category": "vehicles",
+   "triangles": 2912,
+   "sizeMeters": [
+    3.02,
+    4,
+    11.41
+   ],
+   "meshes": 59,
+   "clips": [
+    "Walk",
+    "Idle",
+    "Seated"
+   ],
+   "bytes": 260540,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_cold.glb",
+   "label": "zone_cold",
+   "category": "zones",
+   "triangles": 588,
+   "sizeMeters": [
+    8,
+    1.8,
+    6
+   ],
+   "meshes": 19,
+   "clips": [],
+   "bytes": 56480,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_general.glb",
+   "label": "zone_general",
+   "category": "zones",
+   "triangles": 408,
+   "sizeMeters": [
+    8,
+    1.8,
+    6
+   ],
+   "meshes": 5,
+   "clips": [],
+   "bytes": 33340,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_loading.glb",
+   "label": "zone_loading",
+   "category": "zones",
+   "triangles": 414,
+   "sizeMeters": [
+    8,
+    1.8,
+    6
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 32400,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_private.glb",
+   "label": "zone_private",
+   "category": "zones",
+   "triangles": 108,
+   "sizeMeters": [
+    6.7,
+    2.64,
+    5.7
+   ],
+   "meshes": 6,
+   "clips": [],
+   "bytes": 12472,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_restricted.glb",
+   "label": "zone_restricted",
+   "category": "zones",
+   "triangles": 780,
+   "sizeMeters": [
+    8,
+    1.8,
+    6
+   ],
+   "meshes": 18,
+   "clips": [],
+   "bytes": 69832,
+   "minY": 0
+  },
+  {
+   "file": "zones/zone_unloading.glb",
+   "label": "zone_unloading",
+   "category": "zones",
+   "triangles": 414,
+   "sizeMeters": [
+    8,
+    1.8,
+    6
+   ],
+   "meshes": 3,
+   "clips": [],
+   "bytes": 32400,
+   "minY": 0
+  }
+ ]
+}

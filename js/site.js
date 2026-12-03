@@ -29,10 +29,20 @@
   let roomDraft = null; // { a: [x, y], b: [x, y] } while dragging out a new room
   let drag = null; // gate | zone-pt | move | corner, see the pointer handlers
   let lastPeopleTab = '';
+  let floor = 0; // which floor of the site's multi-storey buildings the plan shows (0 = ground floor)
 
   const MIN = 2; // smallest room side, metres
   const site = () => RMS.site(store.get(), siteId);
   const siteZones = () => store.get().zones.filter((z) => z.siteId === siteId);
+  const levels = () => geo.levels(site());
+  const here = (o) => geo.floorOf(o) === floor; // on the floor being edited
+  /** A new room or zone goes on the floor being edited. */
+  const onThisFloor = (o) => (floor ? { ...o, floor } : o);
+  function addZoneHere(points, type) {
+    const id = config.addZone(siteId, points, type);
+    if (floor) config.updateZone(id, { floor });
+    return id;
+  }
   /** Buildings, roads and parking areas are selected like rooms, as 'bldg:<id>' / 'road:<id>' / 'park:<id>'. */
   const FEATURE = { 'bldg:': 'buildings', 'road:': 'roads', 'park:': 'parking' };
   const featureOf = (id) => {
@@ -60,7 +70,7 @@
   const PRIVATE_NAME = /comfort|toilet|restroom|washroom|\bcr\b|clinic|lactation|prayer|shower|locker/i;
   function uncoveredPrivateRoom(r) {
     if (!PRIVATE_NAME.test(r.name)) return false;
-    const priv = siteZones().filter((z) => z.type === 'private');
+    const priv = siteZones().filter((z) => z.type === 'private' && geo.floorOf(z) === geo.floorOf(r));
     const pts = [[r.x + r.w / 2, r.y + r.h / 2], [r.x + 0.5, r.y + 0.5], [r.x + r.w - 0.5, r.y + 0.5], [r.x + r.w - 0.5, r.y + r.h - 0.5], [r.x + 0.5, r.y + r.h - 0.5]];
     return !pts.every(([x, y]) => priv.some((z) => geo.inside(x, y, z.points)));
   }
@@ -106,7 +116,14 @@
       site: '<span class="hint">Site size and wall height. The gate is set up in the Layout tab.</span>',
       people: '<span class="hint">Live view. People inside private zones are not shown.</span>',
     }[tab];
-    el.innerHTML = html + toolbarExtras();
+    if (floor >= levels()) floor = 0;
+    const floorPick = levels() > 1 && mode === 'view' ? `
+      <label class="floor-pick" title="Multi-storey buildings: edit one floor at a time">Floor
+        <select class="input" id="floor-select">${Array.from({ length: levels() }, (_, i) => `<option value="${i}" ${i === floor ? 'selected' : ''}>${i + 1}F${i ? '' : ' (ground)'}</option>`).join('')}</select>
+      </label>` : '';
+    el.innerHTML = floorPick + html + toolbarExtras();
+    const fs = document.getElementById('floor-select');
+    if (fs) fs.onchange = () => { floor = +fs.value; selRoom = null; selZone = null; renderAll(); };
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
     on('fit-site', fitSite);
     on('finish', finishDraft);
@@ -160,11 +177,12 @@
       draft: mode === 'draw-zone' ? draft : null,
       cursor,
       roomDraft: roomDraft ? normRect(roomDraft.a, roomDraft.b) : null,
+      floor,
     });
   }
 
   function renderPeopleLayer() {
-    const recs = RMS.live(store.get()).filter((r) => r.kind === 'site' && r.siteId === siteId);
+    const recs = RMS.live(store.get()).filter((r) => r.kind === 'site' && r.siteId === siteId && (r.floor || 0) === floor);
     plan.people(peopleLayer, recs);
   }
 
@@ -275,9 +293,9 @@
       id: `park:${pk.id}`, name: pk.name,
       sub: `Parking · ${KIND_LABEL[pk.kind || 'any']} · ${RMS.trucks.parkingSlots({ parking: [pk] }).length} slots`,
     }));
-    s.rooms.forEach((r) => rows.push({
+    s.rooms.filter(here).forEach((r) => rows.push({
       id: r.id, name: r.name,
-      sub: `${r.w} × ${r.h} m · ${(r.doors || []).length || 'no'} door${(r.doors || []).length === 1 ? '' : 's'}`,
+      sub: `${levels() > 1 && geo.tower(s, r.x + r.w / 2, r.y + r.h / 2) ? `${floor + 1}F · ` : ''}${r.w} × ${r.h} m · ${(r.doors || []).length || 'no'} door${(r.doors || []).length === 1 ? '' : 's'}`,
       warn: uncoveredPrivateRoom(r),
     }));
     const anyWarn = rows.some((r) => r.warn);
@@ -286,7 +304,7 @@
       || (featureOf(selRoom) ? { buildings: 'Building', roads: 'Road', parking: 'Parking area' }[featureOf(selRoom).list] : 'Edit room');
     sideEl.innerHTML = `
       ${paletteHtml()}
-      <div class="card-head" style="padding-top:4px"><h2>${sel ? heading : 'Layout'}</h2><span class="spacer"></span><span class="muted">${s.rooms.length}</span></div>
+      <div class="card-head" style="padding-top:4px"><h2>${sel ? heading : 'Layout'}</h2><span class="spacer"></span><span class="muted">${s.rooms.filter(here).length}</span></div>
       ${form}
       <ul class="list">
         ${rows.map((r) => `
@@ -352,7 +370,7 @@
   }
 
   function renderZonesTab() {
-    const zones = siteZones();
+    const zones = siteZones().filter(here);
     const z = zones.find((x) => x.id === selZone);
     const form = z ? `
       <div class="zone-form">
@@ -475,7 +493,7 @@
     if (draft.length < 3) return;
     const points = draft;
     mode = 'view'; draft = []; cursor = null;
-    selZone = config.addZone(siteId, points);
+    selZone = addZoneHere(points, 'private');
     renderToolbar(); renderBase(); renderSide();
     focusSoon('zone-name');
   }
@@ -529,17 +547,17 @@
   function addTemplate(key) {
     const t = TEMPLATES.find((x) => x.key === key);
     const s = site();
-    const taken = [...s.rooms, ...(s.roads || []), ...(s.parking || [])];
+    const taken = [...s.rooms.filter(here), ...(s.roads || []), ...(s.parking || [])];
     let avoid = taken;
     const others = [...(s.roads || []), ...(s.parking || []), ...(s.buildings || [])];
     if (t.feature === 'buildings') avoid = others; // a new building may go around existing rooms
     else if (t.feature) avoid = [...taken, ...(s.buildings || [])]; // roads and parking go outside buildings
-    if (t.zone) avoid = siteZones().map((z) => bboxOf(z.points));
+    if (t.zone) avoid = siteZones().filter(here).map((z) => bboxOf(z.points));
     const [x, y] = freeSpot(t.w, t.h, avoid);
     const rect = { x, y, w: t.w, h: t.h };
     mode = 'view';
     if (t.zone) {
-      const id = config.addZone(siteId, cornersOf(rect), t.zone);
+      const id = addZoneHere(cornersOf(rect), t.zone);
       config.updateZone(id, { name: t.name });
       selZone = id;
       flash(`Added a ${t.label.toLowerCase()}. Drag its corners to fit it over the area.`);
@@ -550,10 +568,10 @@
       const id = config.addFeature(siteId, t.feature, { ...rect, ...(t.extra || {}) });
       selRoom = `${{ buildings: 'bldg', roads: 'road', parking: 'park' }[t.feature]}:${id}`;
     } else {
-      selRoom = config.addRoom(siteId, { name: t.name, ...rect, doors: t.doors.map((d) => ({ ...d })) });
+      selRoom = config.addRoom(siteId, onThisFloor({ name: t.name, ...rect, doors: t.doors.map((d) => ({ ...d })) }));
       if (t.privateZone) {
         // A comfort room comes with its private zone, so people inside are hidden straight away.
-        const zid = config.addZone(siteId, cornersOf(rect), 'private');
+        const zid = addZoneHere(cornersOf(rect), 'private');
         config.updateZone(zid, { name: t.name });
       }
     }
@@ -689,7 +707,7 @@
       roomDraft = null;
       mode = 'view';
       if (r.w >= MIN && r.h >= MIN) {
-        selRoom = config.addRoom(siteId, { name: 'New room', ...r });
+        selRoom = config.addRoom(siteId, onThisFloor({ name: 'New room', ...r }));
         focusSoon('room-name');
       }
       renderToolbar(); renderBase(); renderSide();

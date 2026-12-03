@@ -1,3 +1,9 @@
 # Files that stay in the repo but aren't served on the deployed site
 .claude
 README.md
+# The asset pack's build tooling: the site imports build/lib.mjs and build/assets/*.mjs, nothing else
+rms-assets/build/node_modules
+rms-assets/build/.render
+rms-assets/build/reference
+rms-assets/build/*.py
+rms-assets/warehouse_blue/previews

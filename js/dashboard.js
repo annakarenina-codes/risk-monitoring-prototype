@@ -11,6 +11,7 @@
   let siteId = RMS.site(store.get(), params.get('site')) ? params.get('site') : store.get().sites[0].id;
   let roleFilter = 'all';
   let view = null;
+  let floorView = null; // the floor view (null = every floor; n = floor n of the multi-storey buildings)
 
   ui.header('dashboard');
 
@@ -93,9 +94,81 @@
   function setSite(id) {
     ui.selection.set(null);
     siteId = id;
+    floorView = null; // the 3D view resets its own floor view with the site
     history.replaceState(null, '', `?site=${encodeURIComponent(id)}`);
     view?.setSite(id);
     render();
+  }
+
+  /* ---------- floor view: one storey of the multi-storey buildings at a time ---------- */
+
+  const { geo } = RMS;
+  /** Where a record is: [x, y], or a private zone's middle for paused people (never their position). */
+  function spotOf(state, r) {
+    if (r.kind === 'site') return [r.x, r.y];
+    const z = r.kind === 'paused' && state.zones.find((x) => x.id === r.zoneId);
+    return z ? geo.centroid(z.points) : null;
+  }
+  /** Records on floor f of a multi-storey building. */
+  function onFloor(state, site, here, f) {
+    return here.filter((r) => {
+      const p = spotOf(state, r);
+      return p && (r.floor || 0) === f && geo.tower(site, p[0], p[1]);
+    });
+  }
+  const floorName = (f) => (f ? `Floor ${f + 1}` : 'Ground floor');
+
+  function setFloorView(f, select = true) {
+    floorView = f;
+    view?.setFloor(f);
+    if (select) ui.selection.set(f === null ? null : { kind: 'floor', id: String(f), siteId });
+    render();
+  }
+
+  /** The floor buttons beside the 3D tools: All, then each storey from the top, with its head count. */
+  function renderFloors(state, here) {
+    const el = document.getElementById('floor-tools');
+    const site = RMS.site(state, siteId);
+    const n = geo.levels(site);
+    el.hidden = n < 2;
+    if (n < 2) { swap('floor-tools', ''); return; }
+    const btn = (f) => {
+      const recs = onFloor(state, site, here, f);
+      const alerts = recs.filter((r) => r.alert).length;
+      const tip = `${floorName(f)}: ${recs.length} ${recs.length === 1 ? 'person' : 'people'}${alerts ? `, ${alerts} alert${alerts === 1 ? '' : 's'}` : ''}`;
+      return `<button class="btn floor-btn ${floorView === f ? 'on' : ''} ${alerts ? 'alert' : ''}" data-floor="${f}" title="${esc(tip)}"><b>${f + 1}F</b><small>${recs.length}</small></button>`;
+    };
+    swap('floor-tools', `
+      <span class="tool-sep" aria-hidden="true"></span>
+      <button class="btn ${floorView === null ? 'on' : ''}" data-floor="all" title="Show every floor"><i data-lucide="layers"></i></button>
+      ${Array.from({ length: n }, (_, i) => btn(n - 1 - i)).join('')}`);
+  }
+
+  document.getElementById('floor-tools').onclick = (e) => {
+    const b = e.target.closest('[data-floor]');
+    if (!b) return;
+    const f = b.dataset.floor === 'all' ? null : +b.dataset.floor;
+    setFloorView(f === floorView ? null : f);
+  };
+
+  /**
+   * With a floor picked, selecting someone or something on another floor of the building moves the
+   * floor view there, so what's selected is always in sight.
+   */
+  function followFloor(sel) {
+    if (floorView === null || !sel || sel.siteId !== siteId) return;
+    const state = store.get();
+    const site = RMS.site(state, siteId);
+    let f = null;
+    if (sel.kind === 'person') {
+      const r = RMS.live(state).find((x) => x.id === sel.id && x.kind === 'site');
+      if (r && geo.tower(site, r.x, r.y)) f = r.floor || 0;
+    } else if (sel.kind === 'room' || sel.kind === 'zone') {
+      const o = sel.kind === 'room' ? site.rooms.find((x) => x.id === sel.id) : state.zones.find((x) => x.id === sel.id);
+      const p = o && (o.points ? geo.centroid(o.points) : [o.x + o.w / 2, o.y + o.h / 2]);
+      if (p && geo.tower(site, p[0], p[1])) f = geo.floorOf(o);
+    }
+    if (f !== null && f !== floorView) setFloorView(f, false);
   }
 
   /* ---------- panels ---------- */
@@ -172,6 +245,7 @@
           ${tripId ? field('Trip', esc(tripId)) : ''}
           ${r.rides ? field('Driving', `<a href="#" data-forklift="${esc(r.rides)}">${esc(r.rides)}</a>`) : ''}
           ${field('Room', esc(r.room))}
+          ${geo.tower(site, r.x, r.y) ? field('Floor', `${esc(geo.tower(site, r.x, r.y).name)} · ${floorName(r.floor || 0)}`) : ''}
           ${field('Zone', r.zone ? `${esc(r.zone.name)} ${ui.badge(TYPE_LABEL[r.zone.type], TYPE_TONE[r.zone.type])}` : 'None')}
           ${truck ? `<div class="decide"><button class="btn btn-soft btn-sm" data-truck="${esc(truck.id)}"><i data-lucide="truck"></i>Show truck</button></div>` : ''}`,
       };
@@ -200,16 +274,49 @@
     if (sel.kind === 'room') {
       const room = site.rooms.find((x) => x.id === sel.id);
       if (!room) return null;
-      const inside = onSite.filter((r) => r.room === room.name);
-      const priv = state.zones.find((z) => z.siteId === siteId && z.type === 'private' && z.name.trim().toLowerCase() === room.name.trim().toLowerCase());
+      const rf = geo.floorOf(room);
+      const inside = onSite.filter((r) => r.room === room.name && (r.floor || 0) === rf);
+      const priv = state.zones.find((z) => z.siteId === siteId && z.type === 'private' && geo.floorOf(z) === rf && z.name.trim().toLowerCase() === room.name.trim().toLowerCase());
+      const tower = geo.tower(site, room.x + room.w / 2, room.y + room.h / 2);
       const n = priv ? counts[priv.id] || 0 : 0;
       return {
         icon: 'square', title: room.name,
         body: `
+          ${tower ? field('Floor', `${esc(tower.name)} · ${floorName(rf)}`) : ''}
           ${field('Size', `${room.w} × ${room.h} m · ${(room.doors || []).length} door${(room.doors || []).length === 1 ? '' : 's'}`)}
           ${field('People', priv ? `${n} inside (private, no names)` : `${inside.length}`)}
           ${priv ? '' : `<ul class="list">${inside.map(personRow).join('')}</ul>`}`,
         edit: `site.html?site=${encodeURIComponent(siteId)}&room=${encodeURIComponent(room.id)}`,
+      };
+    }
+
+    if (sel.kind === 'floor') {
+      const f = +sel.id;
+      const towers = (site.buildings || []).filter((b) => (b.floors || 1) > 1 && (b.floors || 1) > f);
+      if (!towers.length) return null;
+      const recsF = onFloor(state, site, here, f);
+      const live = recsF.filter((r) => r.kind === 'site');
+      const alerts = live.filter((r) => r.alert);
+      const rooms = site.rooms.filter((r) => geo.floorOf(r) === f && geo.tower(site, r.x + r.w / 2, r.y + r.h / 2));
+      const roomRow = (room) => {
+        const priv = state.zones.find((z) => z.siteId === siteId && z.type === 'private' && geo.floorOf(z) === f && z.name.trim().toLowerCase() === room.name.trim().toLowerCase());
+        const n = priv ? counts[priv.id] || 0 : live.filter((r) => r.room === room.name).length;
+        const alert = live.some((r) => r.alert && r.room === room.name);
+        return `
+          <li class="row clickable" data-room="${esc(room.id)}">
+            <span class="grow"><b>${esc(room.name)}</b><small>${priv ? 'Private · head count only' : `${room.w} × ${room.h} m`}</small></span>
+            ${alert ? ui.badge('Alert', 'danger') : ''}${ui.badge(`${n}`, n ? 'success' : 'grey')}
+          </li>`;
+      };
+      return {
+        icon: 'layers', title: `${towers.map((b) => b.name).join(', ')} · ${floorName(f)}`,
+        body: `
+          ${field('People', `${recsF.length} (${recsF.length - live.length} in private rooms)`)}
+          ${field('Alerts', alerts.length ? ui.badge(`${alerts.length} visitor${alerts.length === 1 ? '' : 's'} in a restricted zone`, 'danger') : 'None')}
+          <h3 class="insp-sub">Rooms</h3>
+          <ul class="list">${rooms.map(roomRow).join('')}</ul>
+          <h3 class="insp-sub">People on this floor</h3>
+          <ul class="list">${live.map(personRow).join('') || '<li class="empty">No one, or only in private rooms.</li>'}</ul>`,
       };
     }
 
@@ -341,6 +448,8 @@
     if (t) return ui.selection.set({ kind: 'truck', id: t.dataset.truck, siteId });
     const f = e.target.closest('[data-forklift]');
     if (f) { e.preventDefault(); ui.selection.set({ kind: 'forklift', id: f.dataset.forklift, siteId }); }
+    const rm = e.target.closest('[data-room]');
+    if (rm) ui.selection.set({ kind: 'room', id: rm.dataset.room, siteId });
   });
 
   document.addEventListener('keydown', (e) => {
@@ -355,7 +464,8 @@
     swap('people', recs.map((r) => {
       // Paused people show only "Private space": no status, no room.
       const st = r.kind === 'paused' ? { text: 'Private space', tone: 'private' } : r.status;
-      const where = r.kind === 'paused' ? 'Location paused' : (r.zone && r.zone.type !== 'private' ? r.zone.name : r.room);
+      const fl = r.kind === 'site' ? geo.floorLabel(RMS.site(state, siteId), r.x, r.y, r.floor) : '';
+      const where = r.kind === 'paused' ? 'Location paused' : `${r.zone && r.zone.type !== 'private' ? r.zone.name : r.room}${fl ? ` · ${fl}` : ''}`;
       const picked = sel?.kind === 'person' && sel.id === r.id;
       // Only people drawn in 3D can be selected; paused people have no position to show.
       return `
@@ -420,6 +530,7 @@
     renderPeople(state, here);
     renderFeed(state);
     renderInspector(state, recs, here);
+    renderFloors(state, here);
   }
 
   document.getElementById('site-switch').onclick = (e) => {
@@ -433,7 +544,7 @@
     else if (row.dataset.forklift) ui.selection.set({ kind: 'forklift', id: row.dataset.forklift, siteId });
     else ui.selection.set({ kind: 'truck', id: row.dataset.truck, siteId });
   };
-  ui.selection.subscribe(() => render());
+  ui.selection.subscribe((sel) => { followFloor(sel); render(); });
 
   document.getElementById('people-tabs').onclick = (e) => {
     const b = e.target.closest('.tab');

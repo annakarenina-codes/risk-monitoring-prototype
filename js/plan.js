@@ -35,9 +35,12 @@ window.RMS = window.RMS || {};
    * opts.selectedRoom / opts.roomHandles: room id (or 'bldg:', 'road:', 'park:' id) to highlight, with corner handles
    * opts.draft + opts.cursor: points of a zone being drawn and the preview line end
    * opts.roomDraft: { x, y, w, h } of a room being drawn
+   * opts.floor: which floor's rooms, walls and zones to draw (0 = ground floor, the default)
    */
   function base(site, zones, opts = {}) {
     const { w, d } = geo.size(site);
+    const floor = opts.floor || 0;
+    const onFloor = (o) => geo.floorOf(o) === floor;
 
     // Roads and parking areas, under the building. Selected like rooms, as 'road:<id>' / 'park:<id>'.
     const picked = (id) => (opts.selectedRoom === id ? 'selected' : '');
@@ -62,22 +65,22 @@ window.RMS = window.RMS || {};
       </g>`;
     }).join('');
 
-    const building = (site.buildings || []).map((b) => `
+    const building = (site.buildings || []).filter((b) => (b.floors || 1) > floor).map((b) => `
       <rect class="building ${picked(`bldg:${b.id}`)}" data-room="bldg:${esc(b.id)}"
         x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="0.4"/>
-      <text class="building-label" x="${b.x + 1}" y="${b.y - 0.8}">${esc(b.name)}</text>`).join('');
+      <text class="building-label" x="${b.x + 1}" y="${b.y - 0.8}">${esc(b.name)}${(b.floors || 1) > 1 ? ` · ${floor + 1}F of ${b.floors}` : ''}</text>`).join('');
 
-    const rooms = site.rooms.map((r) => `
+    const rooms = site.rooms.filter(onFloor).map((r) => `
       <g class="room-g ${r.id === opts.selectedRoom ? 'selected' : ''}" data-room="${esc(r.id)}">
         <rect class="room" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>
         <text class="room-label" x="${r.x + 1.2}" y="${r.y + 2.6}">${esc(r.name)}</text>
       </g>`).join('');
 
-    const { walls, doors } = geo.siteWalls(site);
+    const { walls, doors } = geo.siteWalls(site, floor);
     const line = (cls) => ([a, b]) => `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
     const wallMarkup = `<g class="walls">${walls.map(line('wall')).join('')}${doors.map(line('door')).join('')}</g>`;
 
-    const zoneMarkup = zones.filter((z) => z.siteId === site.id).map((z) => {
+    const zoneMarkup = zones.filter((z) => z.siteId === site.id && onFloor(z)).map((z) => {
       const pts = z.points.map((p) => p.join(',')).join(' ');
       const [cx, cy] = centroid(z.points);
       const sel = z.id === opts.selectedZone;

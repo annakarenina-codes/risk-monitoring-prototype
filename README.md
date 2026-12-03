@@ -138,3 +138,7 @@ Libraries (from CDNs): three.js 0.170.0 (via an import map in `index.html`), Luc
 - How many sites and floors, and are floor plans available?
 - Is the "desktop version" the website, or a separate installed app?
 - In a private space, should the dashboard show a gap, or the last known location?
+
+
+
+python -m http.server 8080

@@ -217,6 +217,7 @@ a.row:hover, .row.clickable:hover { background: var(--hover); cursor: pointer; }
 .insp-body { display: grid; gap: 8px; }
 .insp-body .list { margin: 0 -16px; }
 .insp-body .note { margin: 4px 0 0; }
+.insp-sub { margin: 6px 0 -4px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .insp-stepper { padding: 6px 0 2px; }
 .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
 .kv span { color: var(--muted); }
@@ -231,6 +232,16 @@ a.row:hover, .row.clickable:hover { background: var(--hover); cursor: pointer; }
 .view-tools button { width: 36px; height: 36px; padding: 0; background: var(--panel); color: var(--ink); border: 0; box-shadow: var(--shadow); }
 .view-tools button.on { background: var(--accent); color: #fff; }
 .tool-sep { height: 1px; margin: 2px 6px; background: var(--wall-shade); }
+/* Floor view: one button per storey of the site's multi-storey buildings, with a head count */
+.floor-tools { display: flex; flex-direction: column; gap: 6px; }
+.floor-tools[hidden] { display: none; }
+.view-tools .floor-btn { height: auto; min-height: 36px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; line-height: 1.1; }
+.floor-btn b { font-size: 12px; }
+.floor-btn small { font-size: 10px; color: var(--muted); font-weight: 600; }
+.floor-btn.on small { color: rgba(255, 255, 255, 0.85); }
+.floor-btn.alert::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--panel); }
+.floor-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.floor-pick select { width: auto; }
 .legend-dock { left: 16px; bottom: 16px; padding: 6px; max-width: min(560px, calc(100% - 470px)); }
 .legend-toggle {
   display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 8px; border: 0; border-radius: 8px;

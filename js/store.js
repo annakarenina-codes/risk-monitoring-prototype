@@ -36,6 +36,9 @@ window.RMS = window.RMS || {};
     if (s.version === 5) s = v5to6(s);
     if (s.version === 6) s = v6to7(s);
     if (s.version === 7) s = v7to8(s);
+    if (s.version === 8) s = v8to9(s);
+    if (s.version === 9) s = v9to10(s);
+    if (s.version === 10) s = v10to11(s);
     return s.version === RMS.SEED.version ? s : null; // anything else is too old: reset
   }
 
@@ -90,6 +93,44 @@ window.RMS = window.RMS || {};
       assets: [...(saved.assets || []), ...fromNew(seed.assets).filter((a) => !has(saved.assets || [], a.id))],
       trips: [...saved.trips, ...newTrips],
       events: [...saved.events, ...seed.events.filter((e) => newTrips.some((t) => e.text.includes(t.id)))].sort((x, y) => y.t - x.t),
+    };
+  }
+
+  /**
+   * v8 -> v9: adds the Distribution Park site (WH-04) with its zones, people, forklifts and trips.
+   * Same rule as v7 -> v8 (sites the saved data doesn't have yet are added); everything you saved is kept.
+   */
+  function v8to9(saved) {
+    return { ...v7to8(saved), version: 9 };
+  }
+
+  /** v9 -> v10: adds the Cross-dock Hub site (WH-05) the same way; everything you saved is kept. */
+  function v9to10(saved) {
+    return { ...v7to8(saved), version: 10 };
+  }
+
+  /**
+   * v10 -> v11: the Cross-dock Hub (WH-05) gains a 3-storey head office, decor and more people.
+   * Its layout, zones, people and forklifts are taken from the seed again; every other site and
+   * everything else you saved is kept.
+   */
+  function v10to11(saved) {
+    const seed = structuredClone(RMS.SEED);
+    const ID = 'WH-05';
+    const fresh = seed.sites.find((x) => x.id === ID);
+    const of = (list) => list.filter((x) => x.siteId === ID);
+    const has = (list, id) => list.some((x) => x.id === id);
+    const s = saved.sites.some((x) => x.id === ID) ? saved : v7to8(saved);
+    return {
+      ...s,
+      version: 11,
+      sites: s.sites.map((x) => (x.id === ID ? fresh : x)),
+      zones: [...s.zones.filter((z) => z.siteId !== ID), ...of(seed.zones)],
+      people: [
+        ...s.people.map((p) => (p.siteId === ID && has(seed.people, p.id) ? { ...seed.people.find((q) => q.id === p.id), live: p.live || seed.people.find((q) => q.id === p.id).live } : p)),
+        ...seed.people.filter((p) => p.siteId === ID && !has(s.people, p.id)),
+      ],
+      assets: [...(s.assets || []).filter((a) => a.siteId !== ID), ...of(seed.assets)],
     };
   }
 

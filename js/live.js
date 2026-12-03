@@ -16,14 +16,30 @@ window.RMS = window.RMS || {};
       return hit;
     },
 
-    /** The zone at a point. Private zones win over others when zones overlap. */
-    zoneAt(zones, siteId, x, y) {
-      const found = zones.filter((z) => z.siteId === siteId && geo.inside(x, y, z.points));
+    /** Which floor a room, zone or person is on: 0 = ground floor (anything without a floor). */
+    floorOf(o) { return o?.floor || 0; },
+
+    /** The most floors any building of the site has (1 when every building is single-storey). */
+    levels(site) { return Math.max(1, ...(site?.buildings || []).map((b) => b.floors || 1)); },
+
+    /** The multi-storey building at a point, or null. */
+    tower(site, x, y) {
+      return (site?.buildings || []).find((b) => (b.floors || 1) > 1 && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || null;
+    },
+
+    /** "2F" for a point on the second floor of a multi-storey building; '' anywhere else. */
+    floorLabel(site, x, y, floor) {
+      return geo.tower(site, x, y) ? `${(floor || 0) + 1}F` : '';
+    },
+
+    /** The zone at a point on a floor. Private zones win over others when zones overlap. */
+    zoneAt(zones, siteId, x, y, floor = 0) {
+      const found = zones.filter((z) => z.siteId === siteId && geo.floorOf(z) === floor && geo.inside(x, y, z.points));
       return found.find((z) => z.type === 'private') || found.find((z) => z.type === 'restricted') || found[0] || null;
     },
 
-    roomAt(site, x, y) {
-      const r = site.rooms.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    roomAt(site, x, y, floor = 0) {
+      const r = site.rooms.find((r) => geo.floorOf(r) === floor && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
       return r ? r.name : 'Yard';
     },
 
@@ -102,8 +118,9 @@ window.RMS = window.RMS || {};
      * Every wall of a site as merged line segments [[x1, y1], [x2, y2]], with door gaps cut out.
      * Walls two rooms share appear once, and a door on either room opens the shared wall.
      * Works on the 1 m grid the editor snaps to. Returns { walls, doors } (doors are the gaps).
+     * Only the rooms on one floor (ground floor by default): each floor of a building has its own walls.
      */
-    siteWalls(site) {
+    siteWalls(site, floor = 0) {
       const wall = new Set();
       const door = new Set();
       // Unit segments: 'h,x,y' runs (x,y)→(x+1,y); 'v,x,y' runs (x,y)→(x,y+1).
@@ -113,7 +130,7 @@ window.RMS = window.RMS || {};
         const x = side === 'w' ? x0 : x1;
         return range(y0, y1).map((y) => `v,${x},${y}`);
       };
-      for (const r of site.rooms) {
+      for (const r of site.rooms.filter((x) => geo.floorOf(x) === floor)) {
         for (const side of ['n', 's', 'w', 'e']) {
           const units = sideUnits(r, side);
           units.forEach((u) => wall.add(u));
@@ -160,15 +177,15 @@ window.RMS = window.RMS || {};
   const routeCache = new Map();
   const layoutKey = (s) => JSON.stringify([s.id, geo.size(s), s.rooms, s.roads || [], s.parking || [], s.gate]);
 
-  /** The site as a 1 m grid, with the cell edges that walls block. */
-  function navGrid(s) {
-    const key = layoutKey(s);
+  /** The site as a 1 m grid on one floor, with the cell edges that walls block. */
+  function navGrid(s, floor = 0) {
+    const key = `${layoutKey(s)}|${floor}`;
     let g = navCache.get(key);
     if (g) return g;
     const { w, d } = geo.size(s);
     const blockH = new Set(); // a wall along y=Y between cells (X, Y-1) and (X, Y): 'X,Y'
     const blockV = new Set(); // a wall along x=X between cells (X-1, Y) and (X, Y): 'X,Y'
-    const { walls } = geo.siteWalls(s);
+    const { walls } = geo.siteWalls(s, floor);
     walls.forEach(([a, b]) => {
       if (a[1] === b[1]) for (let x = a[0]; x < b[0]; x++) blockH.add(`${x},${a[1]}`);
       else for (let y = a[1]; y < b[1]; y++) blockV.add(`${a[0]},${y}`);
@@ -327,15 +344,16 @@ window.RMS = window.RMS || {};
    * timing worked out once. Cached per site layout and path, so it's only computed again
    * when the layout changes in Configure.
    * Path points: [x, y, waitSeconds?, activity?, carrying?, movingActivity?].
+   * sim.floor: the floor the whole loop is on (routes use that floor's walls).
    */
   function route(s, sim, preferRoads = false) {
-    const key = `${s ? layoutKey(s) : '-'}|${preferRoads ? 'r' : ''}|${sim.speed}|${sim.offset || 0}|${JSON.stringify(sim.path)}`;
+    const key = `${s ? layoutKey(s) : '-'}|${sim.floor || 0}|${preferRoads ? 'r' : ''}|${sim.speed}|${sim.offset || 0}|${JSON.stringify(sim.path)}`;
     let r = routeCache.get(key);
     if (r) return r;
     const pts = sim.path;
     let full = pts;
     if (s && pts.length > 1) {
-      const g = navGrid(s);
+      const g = navGrid(s, sim.floor || 0);
       full = [];
       pts.forEach((pt, i) => {
         const q = pts[(i + 1) % pts.length];
@@ -437,7 +455,7 @@ window.RMS = window.RMS || {};
       let r;
       if (p.sim?.path) {
         const w = walk(route(site(state, p.siteId), p.sim), now);
-        r = { kind: 'site', siteId: p.siteId, x: w.x, y: w.y, activity: w.activity };
+        r = { kind: 'site', siteId: p.siteId, x: w.x, y: w.y, floor: p.sim.floor || 0, activity: w.activity };
       } else if (p.sim?.transit) {
         r = { kind: 'transit', ...p.sim.transit };
       } else if (p.rides) {
@@ -449,13 +467,14 @@ window.RMS = window.RMS || {};
 
       if (r.kind === 'site') {
         const s = site(state, r.siteId);
-        const zone = geo.zoneAt(state.zones, r.siteId, r.x, r.y);
+        const floor = r.floor || 0;
+        const zone = geo.zoneAt(state.zones, r.siteId, r.x, r.y, floor);
         if (zone?.type === 'private') {
-          r = { kind: 'paused', siteId: r.siteId, zoneId: zone.id };
+          r = { kind: 'paused', siteId: r.siteId, zoneId: zone.id, floor };
         } else {
           return {
-            ...base, ...r, zone,
-            room: s ? geo.roomAt(s, r.x, r.y) : '',
+            ...base, ...r, floor, zone,
+            room: s ? geo.roomAt(s, r.x, r.y, floor) : '',
             alert: zone?.type === 'restricted' && p.role === 'visitor',
             status: personStatus(state, p, r.activity, now),
           };
@@ -464,7 +483,7 @@ window.RMS = window.RMS || {};
 
       if (r.kind === 'paused') {
         // Which private zone, but never where in it. Only used for head counts.
-        const out = { ...base, kind: 'paused', siteId: r.siteId, zoneId: r.zoneId || null };
+        const out = { ...base, kind: 'paused', siteId: r.siteId, zoneId: r.zoneId || null, floor: r.floor || 0 };
         if (state.settings?.showLastKnownWhenPaused && p.lastKnown) out.lastKnown = p.lastKnown;
         return out;
       }
@@ -554,8 +573,9 @@ window.RMS = window.RMS || {};
    */
   function docks(s) {
     const out = [];
-    const inRoom = (x, y) => s.rooms.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
-    s.rooms.filter((r) => /load|dock|bay/i.test(r.name)).forEach((r) => {
+    const ground = s.rooms.filter((r) => !r.floor); // trucks only reach the ground floor
+    const inRoom = (x, y) => ground.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
+    ground.filter((r) => /load|dock|bay/i.test(r.name)).forEach((r) => {
       (r.doors || []).forEach((d) => {
         const m = d.at + d.width / 2;
         const [x, y, ox, oy] = {
