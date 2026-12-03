@@ -29,6 +29,12 @@ import * as lib from '../rms-assets/build/lib.mjs';
 /** Where the GLBs are, relative to the page (every page with a 3D view sits at the site root). */
 export const BASE = 'rms-assets/warehouse_blue/';
 
+/**
+ * The asset pack's version, added to every GLB URL (?v=) so browsers and Vercel don't serve old files
+ * after an update. Bump it whenever rms-assets/ is replaced.
+ */
+export const ASSET_VERSION = '1.1';
+
 const loader = new GLTFLoader();
 const files = new Map(); // path -> { promise, gltf, failed }
 const mixers = new Map(); // instance -> { mixer, clips, actions, current }
@@ -38,7 +44,7 @@ export function load(path) {
   let f = files.get(path);
   if (f) return f.promise;
   f = { gltf: null, failed: false };
-  f.promise = loader.loadAsync(BASE + path).then((gltf) => {
+  f.promise = loader.loadAsync(`${BASE}${path}?v=${ASSET_VERSION}`).then((gltf) => {
     gltf.scene.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });

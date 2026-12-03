@@ -7,14 +7,14 @@ export const PALETTE_ID = 'warehouse_blue';
 
 // ---------- Palette (section 3) ----------
 export const ROLES = {
-  ground: '#EEF1F8', road: '#BDCDF5', curb: '#DCE5FA', floor: '#E6EBF5', concrete: '#E1DDD5', curb_stone: '#DDD9D1',
+  ground: '#EEF1F8', road: '#3F4656', curb: '#DCE5FA', floor: '#E6EBF5', concrete: '#E1DDD5', curb_stone: '#DDD9D1',
   wall: '#F4F6FB', wall_plinth: '#B8C8E2', wall_seam: '#DDE5F2',
   roof: '#5994F9', roof_ridge: '#3F67CD', roof_light: '#E3EAFF', bay_cold: '#5994F9',
   door: '#1753CC', door_slat: '#154DBF', rack_upright: '#1753CC',
   accent: '#2F5BE0', accent_light: '#E3EAFF', accent_soft: '#E3EAFF', cab: '#2F5BE0', cab_light: '#E3EAFF', fabric: '#2F5BE0',
   general_zone: '#E3EAFF', general_edge: '#B8C8E2',
-  fork: '#F5B82E', fork_dark: '#E3A71F', helmet: '#F5B82E', safety_yellow: '#F5B82E', parking_line: '#F2D27A', bay_loading: '#F2D27A',
-  beam: '#FF8246', bay_unloading: '#FF8246', cone: '#FF8246',
+  fork: '#F5B82E', fork_dark: '#E3A71F', helmet: '#F5B82E', safety_yellow: '#F5B82E', parking_line: '#F2D27A', bay_loading: '#CFF3D8', loading_mark: '#1E8A4C',
+  beam: '#FF8246', bay_unloading: '#FFDDAB', unloading_mark: '#C26A00', cone: '#FF8246',
   box: '#E4C7A7', box_top: '#DABB98', tape: '#C9A47E', pallet: '#C3A692', wood: '#C3A692',
   tree: '#6AB38A', tree_light: '#88BE9E', tree_lighter: '#9CC7AD', pine: '#64A982', pine_mid: '#7BB292', pine_top: '#8DBA9F', lawn: '#E3F9ED',
   dark: '#2A3045', chassis: '#1B2340', tyre: '#1B2340', screen: '#1B2340', steel: '#8E97AD', hub: '#CDD2DB',

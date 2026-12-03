@@ -77,10 +77,12 @@ export function parkingBay(type, W = 4, L = 14) {
   const g = new THREE.Group(); g.name = `parking_bay_${type}`;
   box(g, 'road', W + 0.4, 0.02, L, 0, 0, L / 2);
   for (const s of [-1, 1]) box(g, 'parking_line', 0.12, 0.005, L, s * (W / 2 - 0.06), 0.02, L / 2);
-  box(g, ZONES[type].fill, W - 0.24, 0.005, 0.8, 0, 0.02, 0.4);                 // colored stripe at the door end
+  const Z = ZONES[type];
+  if (Z.bayFill) box(g, Z.fill, W - 0.24, 0.004, L - 0.2, 0, 0.018, L / 2);   // pale filled bay
+  box(g, Z.stripe || Z.fill, W - 0.24, 0.005, 0.8, 0, 0.02, 0.4);                 // colored stripe at the door end
   box(g, 'parking_line', W - 0.24, 0.005, 0.12, 0, 0.02, L - 0.06);              // entry line
   box(g, 'wheel_stop', 1.8, 0.12, 0.2, 0, 0.02, 1.4);
-  chevron(g, 0, L - 2.5, -1, 1.1);
+  chevron(g, 0, L - 2.5, -1, 1.1, ZONES[type].mark || 'white');
   return g;
 }
 

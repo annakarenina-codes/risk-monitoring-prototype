@@ -161,7 +161,7 @@ The assets are for the real RMS project: **Flutter** mobile app, **React** web d
 - [x] speed_bump
 - [x] fire_hydrant
 
-**Previews made so far:** furniture_office.png, furniture_outdoor.png, rooms.png, furniture_warehouse.png, props.png, nature.png, structures.png, ground.png, ground_review.png (example site), buildings.png (final 4 buildings, offices also shown at 2 floors), offices.png (1/3/5-floor review), zone_cold.png, characters.png, vehicles.png, zones.png, doors.png, buildings_generic.png, loading_bays.png (check sheet), reference/loading_bay_designs.png (reference only). 
+**Previews made so far:** colors_review.jpg (final loading / unloading / road colors), furniture_office.png, furniture_outdoor.png, rooms.png, furniture_warehouse.png, props.png, nature.png, structures.png, ground.png, ground_review.png (example site), buildings.png (final 4 buildings, offices also shown at 2 floors), offices.png (1/3/5-floor review), zone_cold.png, characters.png, vehicles.png, zones.png, doors.png, buildings_generic.png, loading_bays.png (check sheet), reference/loading_bay_designs.png (reference only). 
 
 Superseded and not part of the package: the flat-roof warehouses (small, medium, large, cross-dock), the dock warehouses (side_docks, end_docks, crossdock), the 5 dock variants, the 6 specialised doors, cold_room (cold storage is zone_cold), the 27-piece building kit (replaced by the generators), the extra warehouse variants (large, small, cold side/end, with office, mezzanine), office_3floor and admin_tower_5floor as fixed models, parking_bay_cold (cold storage is a zone now), and door slots / per-site door configs (on hold, see 7.2).
 
@@ -184,7 +184,7 @@ Superseded and not part of the package: the flat-roof warehouses (small, medium,
 | Blues | Pale Tint | `#E3EAFF` | General zones, parapet tops, mezzanine decks, lockers, stair core, truck logo panels |
 | Neutrals | Ground | `#EEF1F8` | Site ground, preview background |
 | Neutrals | White | `#F4F6FB` | Walls, white hard hats, white vests |
-| Neutrals | Road | `#BDCDF5` | Roads, parking surfaces |
+| Neutrals | Road | `#3F4656` | Roads, parking surfaces (asphalt; changed from `#BDCDF5`) |
 | Neutrals | Bg Building | `#B8C8E2` | Wall plinth bands, zone edges |
 | Neutrals | Card Bg | `#FCFEFF` | UI only |
 | Warm | Cardboard | `#E4C7A7` | Cardboard boxes |
@@ -194,7 +194,7 @@ Superseded and not part of the package: the flat-roof warehouses (small, medium,
 | Greens | Tree Green | `#6AB38A` | Trees, hedges, planters, safety officer vest |
 | Greens | Grass | `#E3F9ED` | Lawn and grass patches |
 | Greens | In Stock (Bg/Text) | `#CFF3DB` / `#1E8A4C` | UI only |
-| Alerts | Low Stock (Bg/Text), Warning Banner | `#FFDDAB` / `#C26A00`, `#FFF8DD` | UI only |
+| Alerts | Low Stock (Bg/Text), Warning Banner | `#FFDDAB` / `#C26A00`, `#FFF8DD` | UI, and the unloading zone fill / markings |
 | People | Accent (Safety) | `#FF8246` | Traffic cones, unloading bays, rack beams, contractor hard hat, visitor badge stripe |
 | People | Pants Navy / Pants Gray | `#1B2340` / `#6B7391` | Trousers; navy also for truck chassis, tyres and screens |
 | People | Skin Light / Medium | `#F8D7C4` / `#E7B394` | Skin (light = default) |
@@ -210,14 +210,14 @@ Superseded and not part of the package: the flat-roof warehouses (small, medium,
 Use these exact values:
 
 ```
-ground #EEF1F8  road #BDCDF5  curb #DCE5FA  floor #E6EBF5  concrete #E1DDD5  curb_stone #DDD9D1
+ground #EEF1F8  road #3F4656 (asphalt)  curb #DCE5FA  floor #E6EBF5  concrete #E1DDD5  curb_stone #DDD9D1
 wall #F4F6FB  wall_plinth #B8C8E2  wall_seam #DDE5F2
 roof #5994F9  roof_ridge #3F67CD  roof_light #E3EAFF  bay_cold #5994F9
 door #1753CC  door_slat #154DBF  rack_upright #1753CC
 accent #2F5BE0  accent_light #E3EAFF  accent_soft #E3EAFF  cab #2F5BE0  cab_light #E3EAFF  fabric #2F5BE0
 general_zone #E3EAFF  general_edge #B8C8E2
-fork #F5B82E  fork_dark #E3A71F  helmet #F5B82E  safety_yellow #F5B82E  parking_line #F2D27A  bay_loading #F2D27A
-beam #FF8246  bay_unloading #FF8246  cone #FF8246
+fork #F5B82E  fork_dark #E3A71F  helmet #F5B82E  safety_yellow #F5B82E  parking_line #F2D27A  bay_loading #CFF3D8  loading_mark #1E8A4C
+beam #FF8246  bay_unloading #FFDDAB  unloading_mark #C26A00  cone #FF8246
 box #E4C7A7  box_top #DABB98  tape #C9A47E  pallet #C3A692  wood #C3A692
 tree #6AB38A  tree_light #88BE9E  tree_lighter #9CC7AD  pine #64A982  pine_mid #7BB292  pine_top #8DBA9F  lawn #E3F9ED
 dark #2A3045  chassis #1B2340  tyre #1B2340  screen #1B2340  steel #8E97AD  hub #CDD2DB
@@ -282,17 +282,17 @@ Runtime recolor variants: skin `#F8D7C4, #E7B394`; hair `#3B3B3B, #7A5230`.
   - **hedge_row** (6.2×1.25×1.1), **planter** (2.6 m concrete box with shrubs), **grass_patch** (r 2.2).
 - **structures/:**
   - **gate_guardhouse** ✅ done: 2.6 m cube with window bands on three sides, door at the back, `roof` slab with an `accent` trim. `safety_yellow` barrier post, `BarrierArm` 6 m long in `white`/`barrier_red` segments pivoting about Z at the post (open angle 1.45 rad), rest post. Clips: `BarrierOpen`, `BarrierClose` (use them for guard approval at the gate).
-- **ground/ (8, `assets/ground.mjs`):** roads are **7 m wide** (two 3.5 m lanes) with 0.25 m `curb_stone` curbs topped in `curb`, `white` edge lines and `white` centre dashes (1 m every 1.8 m). All ground pieces have their base at y = 0 (road surface 5 cm up, curbs to 0.16 m) so they sit on the site ground without z-fighting.
+- **ground/ (8, `assets/ground.mjs`):** roads are **7 m wide** (two 3.5 m lanes), asphalt `road` #3F4656, with 0.25 m `curb_stone` curbs topped in `curb`, `white` edge lines and `white` centre dashes (1 m every 1.8 m). All ground pieces have their base at y = 0 (road surface 5 cm up, curbs to 0.16 m) so they sit on the site ground without z-fighting.
   - **road_segment** 10 × 7 (along X). **road_crosswalk** 10 × 7: 7 zebra stripes 3 m long, stop lines on the approach lanes.
   - **road_corner** 7 × 7: 90° turn joining +X and +Z, outer curb on the other two sides, a curb post on the inner corner. **road_t_junction** 7 × 7: through road along X, branch to +Z, curb on −Z, a dashed give-way line across the branch mouth.
   - **yard_tile** 10 × 10: `concrete` apron with `curb_stone` joint lines every 5 m, tiled to fill yards.
   - **parking_general** (car parking): a row of 5 bays 2.5 × 5 m on `road`, `white` lines, `wheel_stop`s, and a `steel` post with an `accent` sign carrying a `white` P. Bays open to +Z; repeat rows for bigger car parks.
-  - **parking_bay_loading / parking_bay_unloading:** outdoor truck bays sized for the 11.4 m truck, **4×14 m**. `road` base, `parking_line` side lines and entry line, a 0.8 m stripe at the door end (`bay_loading` yellow, `bay_unloading` orange), a `wheel_stop` 1.4 m from the door end and a `white` chevron pointing to the door. Origin at the door-end centre, bay extends along +Z. `userData.bayType`.
+  - **parking_bay_loading / parking_bay_unloading:** outdoor truck bays sized for the 11.4 m truck, **4×14 m**. `road` base, `parking_line` side lines and entry line, the whole bay filled with the pale zone color (`bay_loading` / `bay_unloading`), a 0.8 m stripe at the door end and a chevron pointing to the door in the marking color (`loading_mark` / `unloading_mark`), and a `wheel_stop` 1.4 m from the door end. Origin at the door-end centre, bay extends along +Z. `userData.bayType`.
 - **zones/ (6, one style: floor fill, border, corner sign post with a 1.8 m `steel` pole and a 0.7×0.45 panel):**
   - **zone_general** 8×6: `general_zone` floor, dashed `general_edge` border, `accent` sign.
   - **zone_restricted** 8×6: `restricted_floor` floor, solid `restricted` border, diagonal `restricted` hatching in the corners, square `restricted` barrier posts (white bands, `dark` base) about every 2.6 m with a `barrier_red` rope at 0.92 m, and a `restricted` no-entry sign (white bar).
   - **zone_private** 6×2.6×5: frosted `private_zone` block at 60% plus a `white` top at 30% (both `transparent`, `depthWrite: false`), an opaque `private_zone` floor with a `dark` outline, and a `dark` sign just outside one corner.
-  - **zone_loading / zone_unloading** 8×6 (indoor or outdoor): a 2 cm floor fill (`bay_loading` yellow = outbound, `bay_unloading` orange = inbound), a `white` dashed border 0.25 m in from the edge, two `white` chevrons (loading points toward the door at +Z, unloading points away from it), and a sign in the zone color. These replace built-in loading docks: each site places them at its doors.
+  - **zone_loading / zone_unloading** 8×6 (indoor or outdoor): a 2 cm floor fill (`bay_loading` #CFF3D8 pale green = outbound, `bay_unloading` #FFDDAB pale orange = inbound), a solid `parking_line` yellow edge, a dashed border and two chevrons in the marking color (`loading_mark` #1E8A4C / `unloading_mark` #C26A00; loading points toward the door at +Z, unloading away from it), and a sign in the marking color with white lines. These replace built-in loading docks: each site places them at its doors.
   - **zone_cold** 8×6: `cold` floor, dashed `bay_cold` border, a `white` snowflake (3 crossing bars with ticks), `bay_cold` sign. Replaces the cold warehouses: place it inside either warehouse at any size.
   - All zones: origin at the base center, `userData.zoneType`. Other sizes come from the same generator (`assets/zones.mjs`, W and D parameters) rather than stretching the model, so borders and arrows keep their proportions.
 

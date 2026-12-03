@@ -1,7 +1,7 @@
 {
  "warehouse_blue": {
   "ground": "#EEF1F8",
-  "road": "#BDCDF5",
+  "road": "#3F4656",
   "curb": "#DCE5FA",
   "floor": "#E6EBF5",
   "concrete": "#E1DDD5",
@@ -29,9 +29,11 @@
   "helmet": "#F5B82E",
   "safety_yellow": "#F5B82E",
   "parking_line": "#F2D27A",
-  "bay_loading": "#F2D27A",
+  "bay_loading": "#CFF3D8",
+  "loading_mark": "#1E8A4C",
   "beam": "#FF8246",
-  "bay_unloading": "#FF8246",
+  "bay_unloading": "#FFDDAB",
+  "unloading_mark": "#C26A00",
   "cone": "#FF8246",
   "box": "#E4C7A7",
   "box_top": "#DABB98",

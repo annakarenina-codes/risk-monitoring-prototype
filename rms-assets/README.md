@@ -7,6 +7,11 @@
 - `warehouse_blue/manifest.json` lists every model with its triangles, size, meshes, clips and bytes.
 - `warehouse_blue/previews/` has one preview sheet per group.
 
+## Colors updated (v1.1)
+- Roads and parking: asphalt `road` #3F4656.
+- Loading: fill `bay_loading` #CFF3D8, markings `loading_mark` #1E8A4C. Unloading: fill `bay_unloading` #FFDDAB, markings `unloading_mark` #C26A00. Yellow `parking_line` #F2D27A edges.
+- Changed files: zones/zone_loading.glb, zones/zone_unloading.glb and all 8 files in ground/.
+
 ## Sizing
 - **Generated at any size** (default sizes are shipped here): buildings (`buildWarehouse`, `buildOffice`), zones (`buildZone`) and rooms (`buildRoom`). The code is in `build/assets/`. React can run it in the browser; Express can run it in Node and cache a GLB per saved size.
 - **Office and admin buildings** hold 5 floors. Show `Floor_1`…`Floor_n` and move `Roof` down by (5 − n) × 3.6 m (see `userData.stacking`).

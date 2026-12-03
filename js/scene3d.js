@@ -69,9 +69,12 @@ const CHARACTERS = new Set(['guard', 'warehouse_staff', 'office_staff', 'supervi
 /** A person's character model: their `look` (office_staff, supervisor…) if set, else their role's. */
 const characterFor = (role, look) => `characters/${CHARACTERS.has(look) ? look : CHARACTERS.has(role) ? role : 'warehouse_staff'}.glb`;
 const LOAD_ROLES = new Set(['pallet', 'box', 'box_top', 'tape']); // the pallet on forklift_with_operator's forks
-const COLD_BAY = '#5994F9'; // palette bay_cold
-const PACK_GROUND = '#EEF1F8'; // palette ground
-const PACK_ROAD = '#BDCDF5'; // palette road, for roads the tiles can't draw
+/* Colors from the asset pack's palette (rms-assets/build/lib.mjs ROLES), so a new pack version needs no edits here. */
+const PALETTE = A?.gen.lib.ROLES || {};
+const PACK_GROUND = PALETTE.ground; // the site ground in asset mode
+const PACK_ROAD = PALETTE.road; // roads the tiles can't draw
+/** Cold truck bays: the loading bay's materials recolored (fill → cold, stripe and arrow → bay_cold). */
+const COLD_BAY_ROLES = { bay_loading: 'cold', loading_mark: 'bay_cold' };
 
 /** The door model for an opening this wide. Interior walls are lower than door_large, so they get door_medium. */
 function doorType(width, exterior) {
@@ -217,7 +220,7 @@ function mount(container, opts = {}) {
   let roofNodes = []; // 'Roof' groups in buildings, shown or hidden with setRoofs()
   const wallMats = {}; // room-wall materials, copied so only room walls fade when the roofs are off
   const roadTiles = new Map(); // 'L|W' -> generated road piece, cloned for every tile
-  let coldBayMat = null;
+  const coldBayMats = {}; // loading-bay material name -> its cold clone, shared by every cold bay
   let gateModel = null;
   let gateAt = null;
   let gateOpen = false;
@@ -470,9 +473,12 @@ function mount(container, opts = {}) {
         if (!bay) bay = A.gen.lib.finalize(A.gen.ground.parkingBay(type, 4, sl.depth));
         if (cold) {
           bay.traverse((o) => {
-            if (!o.isMesh || o.material.name !== 'bay_loading') return;
-            if (!coldBayMat) { coldBayMat = o.material.clone(); coldBayMat.color.set(COLD_BAY); coldBayMat.name = 'bay_cold'; }
-            o.material = coldBayMat;
+            const role = o.isMesh && COLD_BAY_ROLES[o.material.name];
+            if (!role) return;
+            // a clone, so normal loading bays (which share the GLB's materials) keep their colors
+            coldBayMats[role] ||= Object.assign(o.material.clone(), { name: role });
+            coldBayMats[role].color.set(PALETTE[role]);
+            o.material = coldBayMats[role];
           });
         }
         bay.position.set(sl.x - sl.dir[0] * sl.depth / 2, 0.005, sl.y - sl.dir[1] * sl.depth / 2);

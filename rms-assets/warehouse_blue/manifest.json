@@ -943,7 +943,7 @@
    "file": "ground/parking_bay_loading.glb",
    "label": "parking_bay_loading",
    "category": "ground",
-   "triangles": 75,
+   "triangles": 87,
    "sizeMeters": [
     4.4,
     0.14,
@@ -951,14 +951,14 @@
    ],
    "meshes": 5,
    "clips": [],
-   "bytes": 9532,
+   "bytes": 10504,
    "minY": 0
   },
   {
    "file": "ground/parking_bay_unloading.glb",
    "label": "parking_bay_unloading",
    "category": "ground",
-   "triangles": 75,
+   "triangles": 87,
    "sizeMeters": [
     4.4,
     0.14,
@@ -966,7 +966,7 @@
    ],
    "meshes": 5,
    "clips": [],
-   "bytes": 9536,
+   "bytes": 10492,
    "minY": 0
   },
   {
@@ -981,7 +981,7 @@
    ],
    "meshes": 5,
    "clips": [],
-   "bytes": 20524,
+   "bytes": 20532,
    "minY": 0
   },
   {
@@ -996,7 +996,7 @@
    ],
    "meshes": 4,
    "clips": [],
-   "bytes": 14428,
+   "bytes": 14436,
    "minY": 0
   },
   {
@@ -1011,7 +1011,7 @@
    ],
    "meshes": 4,
    "clips": [],
-   "bytes": 18752,
+   "bytes": 18756,
    "minY": 0
   },
   {
@@ -1026,7 +1026,7 @@
    ],
    "meshes": 4,
    "clips": [],
-   "bytes": 13552,
+   "bytes": 13560,
    "minY": 0
   },
   {
@@ -1041,7 +1041,7 @@
    ],
    "meshes": 4,
    "clips": [],
-   "bytes": 17920,
+   "bytes": 17924,
    "minY": 0
   },
   {
@@ -1449,15 +1449,15 @@
    "file": "zones/zone_loading.glb",
    "label": "zone_loading",
    "category": "zones",
-   "triangles": 414,
+   "triangles": 462,
    "sizeMeters": [
     8,
     1.8,
     6
    ],
-   "meshes": 3,
+   "meshes": 5,
    "clips": [],
-   "bytes": 32400,
+   "bytes": 37276,
    "minY": 0
   },
   {
@@ -1494,15 +1494,15 @@
    "file": "zones/zone_unloading.glb",
    "label": "zone_unloading",
    "category": "zones",
-   "triangles": 414,
+   "triangles": 462,
    "sizeMeters": [
     8,
     1.8,
     6
    ],
-   "meshes": 3,
+   "meshes": 5,
    "clips": [],
-   "bytes": 32400,
+   "bytes": 37264,
    "minY": 0
   }
  ]

@@ -4,25 +4,26 @@ import { box, quad, tri, cylY, finalize, PALETTE_ID } from '../lib.mjs';
 
 // ---------- zone: floor fill + white dashed border + direction chevrons + corner sign ----------
 export const ZONES = {
-  loading: { fill: 'bay_loading', dir: 1 },     // outbound: arrows point to the door (+Z)
-  unloading: { fill: 'bay_unloading', dir: -1 }, // inbound: arrows point away from the door
+  loading: { fill: 'bay_loading', mark: 'loading_mark', stripe: 'loading_mark', outline: 'parking_line', bayFill: true, dir: 1 },       // outbound: arrows point to the door (+Z)
+  unloading: { fill: 'bay_unloading', mark: 'unloading_mark', stripe: 'unloading_mark', outline: 'parking_line', bayFill: true, dir: -1 }, // inbound: arrows point away from the door
 };
-export function chevron(t, x, z, dir, s = 0.9) {
+export function chevron(t, x, z, dir, s = 0.9, role = 'white') {
   const y = 0.026, h = s * 0.55;
-  tri(t, 'white', [x, y, z + dir * h], [x - s / 2, y, z], [x + s / 2, y, z]);
-  quad(t, 'white', s * 0.36, s * 0.6, x, y, z - dir * s * 0.3, '+y');
+  tri(t, role, [x, y, z + dir * h], [x - s / 2, y, z], [x + s / 2, y, z]);
+  quad(t, role, s * 0.36, s * 0.6, x, y, z - dir * s * 0.3, '+y');
 }
 export function zoneGroup(type, W = 8, D = 6) {
-  const z = ZONES[type], g = new THREE.Group(); g.name = `zone_${type}`;
+  const z = ZONES[type], mk = z.mark || 'white', g = new THREE.Group(); g.name = `zone_${type}`;
   box(g, z.fill, W, 0.02, D, 0, 0, 0);
   const dash = 0.6, gap = 0.4, bw = 0.12, y = 0.02, ins = 0.25;
-  for (const sz of [-1, 1]) for (let x = -W / 2 + ins; x < W / 2 - ins - 0.1; x += dash + gap) box(g, 'white', Math.min(dash, W / 2 - ins - x), 0.005, bw, x + Math.min(dash, W / 2 - ins - x) / 2, y, sz * (D / 2 - ins));
-  for (const sx of [-1, 1]) for (let zz = -D / 2 + ins; zz < D / 2 - ins - 0.1; zz += dash + gap) box(g, 'white', bw, 0.005, Math.min(dash, D / 2 - ins - zz), sx * (W / 2 - ins), y, zz + Math.min(dash, D / 2 - ins - zz) / 2);
-  for (const zz of [-1.2, 0.4]) chevron(g, 0, zz * z.dir, z.dir);
+  for (const sz of [-1, 1]) for (let x = -W / 2 + ins; x < W / 2 - ins - 0.1; x += dash + gap) box(g, mk, Math.min(dash, W / 2 - ins - x), 0.005, bw, x + Math.min(dash, W / 2 - ins - x) / 2, y, sz * (D / 2 - ins));
+  for (const sx of [-1, 1]) for (let zz = -D / 2 + ins; zz < D / 2 - ins - 0.1; zz += dash + gap) box(g, mk, bw, 0.005, Math.min(dash, D / 2 - ins - zz), sx * (W / 2 - ins), y, zz + Math.min(dash, D / 2 - ins - zz) / 2);
+  if (z.outline) for (const sd of [-1, 1]) { box(g, z.outline, W, 0.006, 0.15, 0, 0.02, sd * (D / 2 - 0.075)); box(g, z.outline, 0.15, 0.006, D - 0.3, sd * (W / 2 - 0.075), 0.02, 0); }
+  for (const zz of [-1.2, 0.4]) chevron(g, 0, zz * z.dir, z.dir, 0.9, mk);
   // corner sign post
   const sx = -W / 2 + 0.4, sz = -D / 2 + 0.4;
   cylY(g, 'steel', 0.04, 0.04, 1.8, 6, sx, 0, sz);
-  box(g, z.fill, 0.7, 0.45, 0.04, sx, 1.4, sz + 0.05);
+  box(g, z.mark || z.fill, 0.7, 0.45, 0.04, sx, 1.4, sz + 0.05);
   box(g, 'white', 0.5, 0.06, 0.01, sx, 1.62, sz + 0.075);
   box(g, 'white', 0.35, 0.06, 0.01, sx, 1.5, sz + 0.075);
   return g;
